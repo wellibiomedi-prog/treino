@@ -7,78 +7,86 @@
    "treinos": [
     {
      "id": "claude-a",
-     "rev": 1,
-     "name": "Treino A · Superiores",
+     "rev": 2,
+     "name": "Treino A · Peito",
      "days": [
       "seg"
      ],
      "groups": [
       "peito",
-      "costas",
+      "triceps",
       "ombros",
-      "biceps",
-      "triceps"
+      "costas",
+      "biceps"
      ],
      "ex": [
       {
        "id": "claude-a1",
        "name": "Supino reto com barra",
-       "sets": 4,
-       "reps": "6-8",
+       "sets": 3,
+       "reps": "6-10",
        "rest": 120,
-       "note": ""
+       "note": "Principal do dia. Carga pesada, 1 a 2 reps sobrando."
       },
       {
        "id": "claude-a2",
-       "name": "Remada curvada",
-       "sets": 4,
-       "reps": "8-10",
+       "name": "Supino inclinado com halteres",
+       "sets": 2,
+       "reps": "8-12",
        "rest": 90,
        "note": ""
       },
       {
        "id": "claude-a3",
-       "name": "Supino inclinado com halteres",
-       "sets": 3,
-       "reps": "8-10",
-       "rest": 90,
-       "note": ""
+       "name": "Crossover ou crucifixo",
+       "sets": 2,
+       "reps": "10-15",
+       "rest": 60,
+       "note": "Alongue bem embaixo, aperte no meio."
       },
       {
        "id": "claude-a4",
-       "name": "Puxada frontal",
-       "sets": 3,
-       "reps": "10-12",
-       "rest": 75,
-       "note": ""
-      },
-      {
-       "id": "claude-a5",
-       "name": "Desenvolvimento com halteres",
-       "sets": 3,
-       "reps": "8-10",
-       "rest": 90,
-       "note": ""
-      },
-      {
-       "id": "claude-a6",
-       "name": "Elevação lateral",
-       "sets": 3,
-       "reps": "12-15",
-       "rest": 45,
-       "note": ""
-      },
-      {
-       "id": "claude-a7",
-       "name": "Tríceps na polia",
+       "name": "Tríceps na polia (corda)",
        "sets": 3,
        "reps": "10-12",
        "rest": 60,
        "note": ""
       },
       {
+       "id": "claude-a5",
+       "name": "Tríceps francês",
+       "sets": 2,
+       "reps": "10-12",
+       "rest": 60,
+       "note": ""
+      },
+      {
+       "id": "claude-a6",
+       "name": "Elevação lateral",
+       "sets": 4,
+       "reps": "12-15",
+       "rest": 60,
+       "note": "Sem roubar: suba até a linha do ombro."
+      },
+      {
+       "id": "claude-a7",
+       "name": "Puxada frontal",
+       "sets": 3,
+       "reps": "8-12",
+       "rest": 90,
+       "note": ""
+      },
+      {
        "id": "claude-a8",
-       "name": "Rosca direta",
+       "name": "Remada baixa",
+       "sets": 2,
+       "reps": "8-12",
+       "rest": 90,
+       "note": "Entrou no lugar da elevação frontal: o ombro da frente já trabalha no supino."
+      },
+      {
+       "id": "claude-a9",
+       "name": "Rosca no banco inclinado",
        "sets": 3,
        "reps": "10-12",
        "rest": 60,
