@@ -135,10 +135,10 @@ h2{font-size:26px}h3{font-size:22px;line-height:1.1}
 .pname{font-size:42px}
 .run .ring{width:min(48vw,200px)}.run .ring .big{font-size:clamp(48px,15vw,72px)}.run .pname{font-size:32px}
 .sets{background:var(--s1);border:1px solid var(--line);border-radius:4px;margin-top:10px;overflow:hidden}
-.sets .sr{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 92px;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--line)}
+.sets .sr{display:grid;grid-template-columns:30px minmax(0,1.75fr) minmax(0,1fr) 76px;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--line)}
 .sets .sr:first-child{border-top:0}.sets .sh{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.8px;font-weight:700;padding:8px 10px 0}
 .sets .sr b{font:400 20px Anton;color:var(--mute)}.sets .sr.cur{background:rgba(22,224,122,.07)}.sets .sr.cur b{color:var(--acc)}
-.sets .sr.ok{opacity:.55}.sets .sr input{min-height:44px;padding:6px 8px;text-align:center;font:400 20px Anton;width:100%}
+.sets .sr.ok{opacity:.8}.sets .kgw{display:flex;gap:3px}.sets .kgw .st{flex:none;width:34px;min-height:44px;padding:0;background:var(--s2);border:1px solid var(--line);color:var(--ink);font:400 20px Anton;border-radius:4px}.sets .sr input{min-height:44px;padding:6px 8px;text-align:center;font:400 20px Anton;width:100%}
 .sets .sr .btn{min-height:44px;padding:0 8px;font-size:14px}.sets .sr.ok .btn{background:transparent;border-color:var(--line);color:var(--acc)}
 .ring .big{font-size:clamp(72px,26vw,116px)}
 .ring .sub{text-transform:uppercase;letter-spacing:1px;font-size:14px;font-weight:600}
@@ -509,9 +509,11 @@ function logOf(e){
  const kg0=last.length?last[last.length-1].kg:String(e.load||'');
  return run.log[e.id]=[...Array(n)].map((_,k)=>({kg:last[k]?last[k].kg:kg0,reps:last[k]?last[k].reps:repsDef(e.reps),done:false,touched:false}));
 }
+function ringUpd(){const e=cur(),x=logOf(e)[run.s-1];if(!x||run.phase!=='work')return;const a=$('#rreps'),b=$('#rkg');if(a)a.textContent=x.reps||e.reps||'–';if(b)b.innerHTML='reps'+(x.kg?' · <b style="color:var(--ink)">'+esc(x.kg)+' kg</b>':'')}
+function setKg(k,v){const L=logOf(cur());L[k].kg=v;L[k].t_kg=true;for(let j=k+1;j<L.length;j++){if(L[j].done||L[j].t_kg)continue;L[j].kg=v;const inp=document.querySelector('.skg[data-k="'+j+'"]');if(inp)inp.value=v}}
 function setsTable(e){
  const L=logOf(e),cs=run.s-1;
- return `<div class="sets"><div class="sr sh" style="border:0"><span>Série</span><span style="text-align:center">kg</span><span style="text-align:center">Reps${e.reps?' ('+esc(e.reps)+')':''}</span><span></span></div>${L.map((x,k)=>`<div class="sr ${x.done?'ok':''} ${k===cs&&!x.done?'cur':''}"><b>${k+1}</b><input class="skg" data-k="${k}" inputmode="decimal" value="${esc(x.kg)}" placeholder="kg" aria-label="Peso da série ${k+1}"><input class="srp" data-k="${k}" inputmode="numeric" value="${esc(x.reps)}" placeholder="reps" aria-label="Repetições da série ${k+1}"><button class="btn ${k===cs&&!x.done?'pri':''}" data-act="setok" data-k="${k}" ${x.done||k!==cs?'disabled':''}>${x.done?'✓ Feito':'Feito'}</button></div>`).join('')}</div>`;
+ return `<div class="sets"><div class="sr sh" style="border:0"><span>Série</span><span style="text-align:center">kg</span><span style="text-align:center">Reps${e.reps?' ('+esc(e.reps)+')':''}</span><span></span></div>${L.map((x,k)=>`<div class="sr ${x.done?'ok':''} ${k===cs&&!x.done?'cur':''}"><b>${k+1}</b><span class="kgw"><button class="st" data-act="kgstep" data-k="${k}" data-d="-2.5" aria-label="Menos 2,5 kg na série ${k+1}">−</button><input class="skg" data-k="${k}" inputmode="decimal" value="${esc(x.kg)}" placeholder="kg" aria-label="Peso da série ${k+1}"><button class="st" data-act="kgstep" data-k="${k}" data-d="2.5" aria-label="Mais 2,5 kg na série ${k+1}">+</button></span><input class="srp" data-k="${k}" inputmode="numeric" value="${esc(x.reps)}" placeholder="reps" aria-label="Repetições da série ${k+1}"><button class="btn ${k===cs&&!x.done?'pri':''}" data-act="setok" data-k="${k}" ${x.done||k!==cs?'disabled':''}>${x.done?'✓ Feito':'Feito'}</button></div>`).join('')}</div>`;
 }
 const C=2*Math.PI*45;
 function player(){
@@ -525,7 +527,7 @@ function player(){
  <div style="text-align:center"><span class="pill ${rest?'rest':''}">${rest?'Descanso':'Série '+run.s+' de '+e.sets}</span></div>
  <div class="pname">${esc(e.name)}</div>${e.note?`<div class="note" style="text-align:center">${esc(e.note)}</div>`:''}
  <div class="ring"><svg viewBox="0 0 100 100"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${rest?'#2b8cff':'#16e07a'}"/><stop offset="1" stop-color="${rest?'#8fc1ff':'#0b7d43'}"/></linearGradient></defs><circle cx="50" cy="50" r="45" fill="none" stroke="#1d1d25" stroke-width="6"/><circle class="fg" id="arc" cx="50" cy="50" r="45" fill="none" stroke="url(#gr)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-frac)}"/></svg>
- <div class="mid">${rest?`<div class="big" id="cd" style="color:var(--amb)">${fmt(left)}</div><div class="sub">depois: série ${run.s} de ${e.sets}</div>`:(()=>{const x=logOf(e)[run.s-1]||{};return `<div class="big">${esc(x.reps||e.reps||'–')}</div><div class="sub">reps${x.kg?' · <b style="color:var(--ink)">'+esc(x.kg)+' kg</b>':''}</div>`})()}</div></div>
+ <div class="mid">${rest?`<div class="big" id="cd" style="color:var(--amb)">${fmt(left)}</div><div class="sub">depois: série ${run.s} de ${e.sets}</div>`:(()=>{const x=logOf(e)[run.s-1]||{};return `<div class="big" id="rreps">${esc(x.reps||e.reps||'–')}</div><div class="sub" id="rkg">reps${x.kg?' · <b style="color:var(--ink)">'+esc(x.kg)+' kg</b>':''}</div>`})()}</div></div>
  ${setsTable(e)}
  ${e.demo?`<video class="demo hidden" data-demo="${esc(e.id)}" muted playsinline loop autoplay></video>`:''}
  <div class="row" style="justify-content:center;margin-top:10px">${rest?`<button class="btn sm" data-act="plus">+15 s</button><button class="btn sm" data-act="skiprest">Pular descanso</button><button class="btn sm" data-act="help" data-name="${esc(e.name)}" data-sets="${esc(e.sets)}" data-reps="${esc(e.reps)}" data-yt="${esc(e.yt||'')}">▶ Vídeo e dicas</button>`:`<button class="btn sm" data-act="rec"><span class="pulse" style="color:var(--acc)">●</span> Gravar</button><button class="btn sm" data-act="help" data-name="${esc(e.name)}" data-sets="${esc(e.sets)}" data-reps="${esc(e.reps)}" data-yt="${esc(e.yt||'')}">▶ Vídeo e dicas</button><button class="btn sm ghost" data-act="skipex">Pular</button>`}</div>
@@ -760,7 +762,7 @@ function nextSet(){
 function restFor(sec){if(sec<=0){run.phase='work';render();return}run.phase='rest';run.restDur=sec;run.restEnd=Date.now()+sec*1000;render()}
 function finish(){
  const h={id:uid(),wid:run.w.id,name:run.w.name,date:Date.now(),dur:(Date.now()-run.start)/1000,sets:run.doneSets,vol:Math.round(run.vol)};
- if(run.log){S.last=S.last||{};run.w.ex.forEach(e=>{const L=run.log[e.id];if(!L)return;const d=L.filter(x=>x.done);if(d.length){S.last[lastKey(e)]=d.map(x=>({kg:x.kg,reps:x.reps}));const w=S.w.find(w=>w.id===run.w.id),we=w&&w.ex.find(z=>z.id===e.id);const top=d.map(x=>x.kg).filter(Boolean).pop();if(we&&top){we.load=String(top)}}});h.log=run.w.ex.filter(e=>run.log[e.id]).map(e=>({n:e.name,s:run.log[e.id].filter(x=>x.done).map(x=>[x.kg,x.reps])}))}
+ if(run.log){h.vol=Math.round(Object.values(run.log).flat().filter(x=>x.done).reduce((a,x)=>a+(parseFloat(String(x.kg).replace(',','.'))||0)*(parseInt(x.reps)||0),0));S.last=S.last||{};run.w.ex.forEach(e=>{const L=run.log[e.id];if(!L)return;const d=L.filter(x=>x.done);if(d.length){S.last[lastKey(e)]=d.map(x=>({kg:x.kg,reps:x.reps}));const w=S.w.find(w=>w.id===run.w.id),we=w&&w.ex.find(z=>z.id===e.id);const top=d.map(x=>x.kg).filter(Boolean).pop();if(we&&top){we.load=String(top)}}});h.log=run.w.ex.filter(e=>run.log[e.id]).map(e=>({n:e.name,s:run.log[e.id].filter(x=>x.done).map(x=>[x.kg,x.reps])}))}
  run.hist=h;run.phase='done';wake(false);
  if(h.sets>0){S.h.unshift(h);S.h=S.h.slice(0,200);saveLocal();remote('h',h)}
  view={name:'done'};render();
@@ -896,6 +898,7 @@ document.addEventListener('click',async ev=>{
    edit.ex.forEach(e=>{e.sets=Math.max(1,e.sets||1)});delete edit.sample;putW(edit);view={name:'detail',id:edit.id};render();toast('Treino salvo');break}
   case 'del':if(armDel===edit.id){delW(edit.id);armDel=null;view={name:'home'};render();toast('Treino excluído')}else{armDel=edit.id;render()}break;
   case 'setdone':nextSet();break;
+  case 'kgstep':{const k=+b.dataset.k,L=logOf(cur()),n=Math.max(0,(parseFloat(String(L[k].kg).replace(',','.'))||0)+(+b.dataset.d));const v=String(n).replace('.',',');setKg(k,v);const inp=document.querySelector('.skg[data-k="'+k+'"]');if(inp)inp.value=v;ringUpd()}break;
   case 'setok':if(+b.dataset.k===run.s-1){run.phase='work';nextSet()}break;
   case 'skiprest':run.phase='work';render();break;
   case 'plus':run.restEnd+=15000;run.restDur+=15;break;
@@ -908,7 +911,7 @@ document.addEventListener('click',async ev=>{
   case 'saveclip':{const c=run.clips[i];if(c)save(c.blob,slug(c.ex)+'-'+(i+1));break}
  }
 });
-document.addEventListener('input',e=>{if(view.name==='run'&&run&&e.target.matches('.skg,.srp')){const L=logOf(cur()),k=+e.target.dataset.k,f=e.target.matches('.skg')?'kg':'reps',v=e.target.value.slice(0,6);L[k][f]=v;L[k]['t_'+f]=true;if(f==='kg')for(let j=k+1;j<L.length;j++){if(L[j].done||L[j].t_kg)continue;L[j].kg=v;const inp=document.querySelector('.skg[data-k="'+j+'"]');if(inp)inp.value=v}return}if(view.name==='prof'&&e.target.matches('#pweight,#pheight,#pname')){readProfile();const bx=$('#imcbox');if(bx)bx.innerHTML=imcBox(pDraft)}if(view.name==='edit'&&e.target.matches('#wname,[data-f]'))readEditor()});
+document.addEventListener('input',e=>{if(view.name==='run'&&run&&e.target.matches('.skg,.srp')){const L=logOf(cur()),k=+e.target.dataset.k,f=e.target.matches('.skg')?'kg':'reps',v=e.target.value.slice(0,6);if(f==='kg')setKg(k,v);else{L[k].reps=v;L[k].t_reps=true}ringUpd();return}if(view.name==='prof'&&e.target.matches('#pweight,#pheight,#pname')){readProfile();const bx=$('#imcbox');if(bx)bx.innerHTML=imcBox(pDraft)}if(view.name==='edit'&&e.target.matches('#wname,[data-f]'))readEditor()});
 
 if(pendingImport)view={name:'import'};else if(!S.p&&!S.pskip)view={name:'prof',first:true};
 render();pullFeed();
