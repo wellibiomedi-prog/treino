@@ -1,0 +1,259 @@
+{
+ "v": 1,
+ "atualizado": "2026-12-11",
+ "pessoas": {
+  "wellington": {
+   "nome": "Wellington",
+   "treinos": [
+    {
+     "id": "claude-a",
+     "rev": 1,
+     "name": "Treino A · Superiores",
+     "days": [
+      "seg"
+     ],
+     "groups": [
+      "peito",
+      "costas",
+      "ombros",
+      "biceps",
+      "triceps"
+     ],
+     "ex": [
+      {
+       "id": "claude-a1",
+       "name": "Supino reto com barra",
+       "sets": 4,
+       "reps": "6-8",
+       "rest": 120,
+       "note": ""
+      },
+      {
+       "id": "claude-a2",
+       "name": "Remada curvada",
+       "sets": 4,
+       "reps": "8-10",
+       "rest": 90,
+       "note": ""
+      },
+      {
+       "id": "claude-a3",
+       "name": "Supino inclinado com halteres",
+       "sets": 3,
+       "reps": "8-10",
+       "rest": 90,
+       "note": ""
+      },
+      {
+       "id": "claude-a4",
+       "name": "Puxada frontal",
+       "sets": 3,
+       "reps": "10-12",
+       "rest": 75,
+       "note": ""
+      },
+      {
+       "id": "claude-a5",
+       "name": "Desenvolvimento com halteres",
+       "sets": 3,
+       "reps": "8-10",
+       "rest": 90,
+       "note": ""
+      },
+      {
+       "id": "claude-a6",
+       "name": "Elevação lateral",
+       "sets": 3,
+       "reps": "12-15",
+       "rest": 45,
+       "note": ""
+      },
+      {
+       "id": "claude-a7",
+       "name": "Tríceps na polia",
+       "sets": 3,
+       "reps": "10-12",
+       "rest": 60,
+       "note": ""
+      },
+      {
+       "id": "claude-a8",
+       "name": "Rosca direta",
+       "sets": 3,
+       "reps": "10-12",
+       "rest": 60,
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "claude-b",
+     "rev": 1,
+     "name": "Treino B · Inferiores",
+     "days": [
+      "qua"
+     ],
+     "groups": [
+      "pernas",
+      "gluteos",
+      "panturrilha",
+      "abdomen"
+     ],
+     "ex": [
+      {
+       "id": "claude-b1",
+       "name": "Agachamento livre",
+       "sets": 4,
+       "reps": "6-8",
+       "rest": 150,
+       "note": "Descer até a coxa paralela"
+      },
+      {
+       "id": "claude-b2",
+       "name": "Stiff",
+       "sets": 3,
+       "reps": "8-10",
+       "rest": 120,
+       "note": ""
+      },
+      {
+       "id": "claude-b3",
+       "name": "Leg press",
+       "sets": 3,
+       "reps": "10-12",
+       "rest": 90,
+       "note": ""
+      },
+      {
+       "id": "claude-b4",
+       "name": "Cadeira flexora",
+       "sets": 3,
+       "reps": "10-12",
+       "rest": 60,
+       "note": ""
+      },
+      {
+       "id": "claude-b5",
+       "name": "Cadeira extensora",
+       "sets": 3,
+       "reps": "12-15",
+       "rest": 60,
+       "note": ""
+      },
+      {
+       "id": "claude-b6",
+       "name": "Elevação pélvica",
+       "sets": 3,
+       "reps": "10-12",
+       "rest": 90,
+       "note": ""
+      },
+      {
+       "id": "claude-b7",
+       "name": "Panturrilha em pé",
+       "sets": 4,
+       "reps": "12-15",
+       "rest": 45,
+       "note": ""
+      },
+      {
+       "id": "claude-b8",
+       "name": "Prancha abdominal",
+       "sets": 3,
+       "reps": "40s",
+       "rest": 45,
+       "note": ""
+      }
+     ]
+    },
+    {
+     "id": "claude-c",
+     "rev": 1,
+     "name": "Treino C · Superiores",
+     "days": [
+      "sex"
+     ],
+     "groups": [
+      "costas",
+      "peito",
+      "ombros",
+      "biceps",
+      "triceps"
+     ],
+     "ex": [
+      {
+       "id": "claude-c1",
+       "name": "Barra fixa ou puxada",
+       "sets": 4,
+       "reps": "6-10",
+       "rest": 120,
+       "note": ""
+      },
+      {
+       "id": "claude-c2",
+       "name": "Supino inclinado com barra",
+       "sets": 3,
+       "reps": "8-10",
+       "rest": 90,
+       "note": ""
+      },
+      {
+       "id": "claude-c3",
+       "name": "Remada baixa",
+       "sets": 3,
+       "reps": "10-12",
+       "rest": 75,
+       "note": ""
+      },
+      {
+       "id": "claude-c4",
+       "name": "Crossover",
+       "sets": 3,
+       "reps": "12-15",
+       "rest": 60,
+       "note": ""
+      },
+      {
+       "id": "claude-c5",
+       "name": "Elevação lateral",
+       "sets": 3,
+       "reps": "12-15",
+       "rest": 45,
+       "note": ""
+      },
+      {
+       "id": "claude-c6",
+       "name": "Face pull",
+       "sets": 3,
+       "reps": "12-15",
+       "rest": 60,
+       "note": "Puxar a corda até o rosto"
+      },
+      {
+       "id": "claude-c7",
+       "name": "Rosca martelo",
+       "sets": 3,
+       "reps": "10-12",
+       "rest": 60,
+       "note": ""
+      },
+      {
+       "id": "claude-c8",
+       "name": "Tríceps francês",
+       "sets": 3,
+       "reps": "10-12",
+       "rest": 60,
+       "note": ""
+      }
+     ]
+    }
+   ],
+   "remover": []
+  },
+  "esposa": {
+   "nome": "Esposa",
+   "treinos": [],
+   "remover": []
+  }
+ }
+}
