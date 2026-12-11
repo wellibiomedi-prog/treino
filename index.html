@@ -96,7 +96,8 @@ input::placeholder{color:#5b5b68}
 .stat small{color:var(--mute);font-size:13px}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:14px 8px}
 .week i{display:block;width:34px;height:34px;margin:6px auto 0;border-radius:50%;background:var(--s2);font:700 15px/34px Anton;font-style:normal;color:var(--mute)}
-.week i.on{background:var(--grad);color:#fff}.week i.today{box-shadow:0 0 0 2px var(--amb)}
+.week i.on{background:var(--grad);color:#fff}.week i.td{box-shadow:0 0 0 2px var(--amb)}
+.mcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.mcal span{font-size:11px;color:var(--mute);text-transform:uppercase;font-weight:700;padding-bottom:4px}.mcal i{display:block;aspect-ratio:1;border-radius:2px;background:var(--s2);font:400 14px Anton;font-style:normal;color:var(--mute);display:grid;place-items:center}.mcal i.on{background:var(--acc);color:#04140b}.mcal i.td{box-shadow:0 0 0 2px var(--amb)}.mcal i.x{background:transparent}.wchart{width:100%;height:auto;display:block;margin-top:8px}.tip{border-left:3px solid var(--amb);background:var(--s1);padding:10px 12px;margin-bottom:14px;border-radius:2px}.tip b{font:400 15px Anton;text-transform:uppercase;color:var(--amb);letter-spacing:.5px}.tip p{margin:4px 0 0;font-size:14px;color:var(--ink)}
 .week span{font-size:12px;color:var(--mute);text-transform:uppercase}
 .clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .clips video,.demo{width:100%;border-radius:14px;background:#000;display:block}
@@ -422,13 +423,13 @@ const ANI=(()=>{
 })();
 
 /* "Como fazer?": YouTube e Claude */
-function help(name,sets,reps){
+function help(name,sets,reps,ytq){
  const n=String(name).trim();
- const yt='https://www.youtube.com/results?search_query='+encodeURIComponent('como fazer '+n+' execução correta');
+ const yt=/^https:\/\/(www\.)?youtube\.com\//.test(ytq||'')?ytq:'https://www.youtube.com/results?search_query='+encodeURIComponent(ytq||('como fazer '+n+' execução correta'));
  const q=`Sou iniciante na academia. Como executar corretamente o exercício "${n}"? Explique em passos curtos: posição inicial, movimento, respiração, erros comuns e como ajustar a carga. No fim, sugira o que buscar no YouTube para ver a execução.`;
  const cl='https://claude.ai/new?q='+encodeURIComponent(q);
  $('#sheet').innerHTML=`<div class="sheet" data-act="closehelp"><div class="pane" role="dialog" aria-label="Como fazer"><div class="grab"></div><div class="anim" id="anim"></div><p class="note" style="margin:8px 0 0;font-size:14px;text-align:center">Animação ilustrativa do movimento. Confira também um vídeo real:</p>
- <a class="opt" href="${esc(yt)}" target="_blank" rel="noopener"><i style="background:#ff0033;color:#fff">▶</i><span><b>Ver vídeos no YouTube</b><small>Busca pronta: “como fazer ${esc(n)}”</small></span></a>
+ <a class="opt" href="${esc(yt)}" target="_blank" rel="noopener"><i style="background:#ff0033;color:#fff">▶</i><span><b>Ver vídeos no YouTube</b><small>${ytq?'Vídeo indicado pelo Claude':'Busca pronta: “como fazer '+esc(n)+'”'}</small></span></a>
  <a class="opt" href="${esc(cl)}" target="_blank" rel="noopener"><i style="background:#d97757;color:#fff">✱</i><span><b>Perguntar ao Claude</b><small>Abre o Claude com a pergunta pronta sobre a execução</small></span></a>
  <button class="btn ghost" style="width:100%;margin-top:8px" data-act="closehelp">Fechar</button></div></div>`;
 }
@@ -447,7 +448,7 @@ function home(){
  const last=S.h[0],td=DAYS[new Date().getDay()],tw=S.w.filter(mine).find(w=>(w.days||[]).includes(td));
  const today=tw?`<button class="today" data-act="open" data-id="${esc(tw.id)}"><span class="bodytile">${bodySVG(sexNow(),groupsOfW(tw),tw.name)}</span><span class="k">Hoje · ${DL[td]}</span><h3>${esc(tw.name)}</h3></button>`:(S.w.filter(mine).some(w=>(w.days||[]).length)?`<div class="today" style="cursor:default;grid-template-columns:1fr"><span class="k">Hoje · ${DL[td]}</span><h3>Dia de descanso</h3><span class="note">Recuperar também é treino.</span></div>`:'');
  return `<div class="head"><div><h1>${S.cur==='me'?'Bora':'Treino de'}${P()&&P().name?(S.cur==='me'?', ':' ')+'<em>'+esc(firstName(P()))+'</em>':' <em>treinar</em>'}</h1><p>${last?`Último: ${esc(last.name)} · ${esc(new Date(last.date).toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'}))}`:'Escolha o treino de hoje. Sem desculpa.'}</p></div><button class="icon acc" data-act="new" aria-label="Novo treino">+</button></div>
- ${S.others.length?`<div class="chips" style="margin:-4px 0 14px">${[{id:'me',name:S.p?.name||'Eu'},...S.others].map(o=>`<button class="chip ${S.cur===o.id?'on':''}" data-act="who" data-id="${esc(o.id)}">${esc(firstName(o)||'Eu')}</button>`).join('')}</div>`:''}${syncBox()}${chalBox()}${today}${ws||'<div class="empty">Nenhum treino ainda. Toque em + para criar.</div>'}
+ ${S.others.length?`<div class="chips" style="margin:-4px 0 14px">${[{id:'me',name:S.p?.name||'Eu'},...S.others].map(o=>`<button class="chip ${S.cur===o.id?'on':''}" data-act="who" data-id="${esc(o.id)}">${esc(firstName(o)||'Eu')}</button>`).join('')}</div>`:''}${syncBox()}${tipBox()}${chalBox()}${today}${ws||'<div class="empty">Nenhum treino ainda. Toque em + para criar.</div>'}
  <button class="btn" style="width:100%;margin-top:6px" data-act="coach">Falar com o Personal IA${S.cur!=='me'?' sobre '+esc(firstName(P())):''}</button>
  ${S.cur!=='me'?`<button class="btn pri" style="width:100%;margin-top:8px" data-act="send">Enviar para o celular de ${esc(firstName(P()))}</button>`:''}
  <p class="note" style="margin-top:18px">${db&&me?'Treinos salvos na sua conta: aparecem em qualquer aparelho.':'Treinos salvos neste iPhone.'} Vídeos ficam só neste aparelho.</p>${tabs('home')}`;
@@ -458,13 +459,13 @@ function hist(){
  const now=new Date(),month=S.h.filter(h=>{const x=new Date(h.date);return x.getMonth()===now.getMonth()&&x.getFullYear()===now.getFullYear()});
  const list=S.h.slice(0,30).map(h=>`<div class="li"><span class="n">✓</span><span>${esc(h.name)}</span><span class="r">${esc(fmt(h.dur))}</span><span class="sub">${esc(new Date(h.date).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'short'}))} · ${esc(h.sets)} séries${h.vol?' · '+esc(h.vol)+' kg':''}</span></div>`).join('');
  return `<div class="head"><div><h1>Histórico</h1><p>Seus últimos 7 dias</p></div></div>
- <div class="week">${days.map((d,i)=>`<div><span>${esc(d.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','').slice(0,3))}</span><i class="${did(d)?'on':''} ${i===6?'today':''}">${d.getDate()}</i></div>`).join('')}</div>
+ <div class="week">${days.map((d,i)=>`<div><span>${esc(d.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','').slice(0,3))}</span><i class="${did(d)?'on':''} ${i===6?'td':''}">${d.getDate()}</i></div>`).join('')}</div>
  <div class="stats" style="margin-top:10px"><div class="stat"><b>${month.length}</b><small>treinos no mês</small></div><div class="stat"><b>${Math.round(month.reduce((a,h)=>a+h.dur,0)/60)}</b><small>minutos no mês</small></div><div class="stat"><b>${S.h.length}</b><small>no total</small></div></div>
- <div class="sec"><h2>Treinos feitos</h2></div>${list?`<div class="list">${list}</div>`:'<div class="empty">Os treinos concluídos aparecem aqui.</div>'}${tabs('hist')}`;
+ ${calBox()}${weightBox()}<div class="sec"><h2>Treinos feitos</h2></div>${list?`<div class="list">${list}</div>`:'<div class="empty">Os treinos concluídos aparecem aqui.</div>'}${tabs('hist')}`;
 }
 function detail(){
  const w=W(view.id);if(!w){view={name:'home'};return home()}
- const ex=w.ex.map((e,i)=>`<div class="li"><span class="n">${i+1}</span><span>${esc(e.name)}</span><span class="r">${esc(e.sets)}×${esc(e.reps)}</span><span class="sub">${e.load?esc(e.load)+' kg · ':''}descanso ${esc(e.rest)}s${e.note?' · '+esc(e.note):''}${e.demo?' · com vídeo':''}</span><button class="btn sm how" data-act="help" data-name="${esc(e.name)}" data-sets="${esc(e.sets)}" data-reps="${esc(e.reps)}">? Como fazer</button></div>`).join('');
+ const ex=w.ex.map((e,i)=>`<div class="li"><span class="n">${i+1}</span><span>${esc(e.name)}</span><span class="r">${esc(e.sets)}×${esc(e.reps)}</span><span class="sub">${e.load?esc(e.load)+' kg · ':''}descanso ${esc(e.rest)}s${e.note?' · '+esc(e.note):''}${e.demo?' · com vídeo':''}</span><button class="btn sm how" data-act="help" data-name="${esc(e.name)}" data-sets="${esc(e.sets)}" data-reps="${esc(e.reps)}" data-yt="${esc(e.yt||'')}">▶ Vídeo e dicas</button></div>`).join('');
  return `<div class="ptop"><button class="icon" data-act="home" aria-label="Voltar">‹</button><span class="grow"></span><button class="btn sm" data-act="dup" data-id="${esc(w.id)}">Duplicar</button><button class="btn sm" data-act="edit" data-id="${esc(w.id)}">Editar</button></div>
  <div class="hero"><div><h1 style="font-size:36px">${esc(w.name)}</h1><p class="note" style="margin:6px 0 0;font-size:15px">${w.ex.length} exercícios · ${w.ex.reduce((a,e)=>a+(+e.sets||0),0)} séries · ~${est(w)} min</p><div class="chips">${groupsOfW(w).map(g=>`<span class="chip on">${esc(GR[g])}</span>`).join('')}</div></div><div class="fig">${bodySVG(sexNow(),groupsOfW(w),'Músculos trabalhados')}</div></div>
  <div class="list">${ex}</div>
@@ -507,7 +508,7 @@ function player(){
  <div class="ring"><svg viewBox="0 0 100 100"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${rest?'#2b8cff':'#16e07a'}"/><stop offset="1" stop-color="${rest?'#8fc1ff':'#0b7d43'}"/></linearGradient></defs><circle cx="50" cy="50" r="45" fill="none" stroke="#1d1d25" stroke-width="6"/><circle class="fg" id="arc" cx="50" cy="50" r="45" fill="none" stroke="url(#gr)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-frac)}"/></svg>
  <div class="mid">${rest?`<div class="big" id="cd" style="color:var(--amb)">${fmt(left)}</div><div class="sub">depois: série ${run.s} de ${e.sets}</div>`:`<div class="big">${esc(e.reps||'–')}</div><div class="sub">repetições${e.load?' · <b style="color:var(--ink)">'+esc(e.load)+' kg</b>':''}</div>`}</div></div>
  ${e.demo?`<video class="demo hidden" data-demo="${esc(e.id)}" muted playsinline loop autoplay></video>`:''}
- <div class="row" style="justify-content:center;margin-top:10px">${rest?`<button class="btn sm" data-act="plus">+15 s</button><button class="btn sm" data-act="skiprest">Pular descanso</button><button class="btn sm" data-act="help" data-name="${esc(e.name)}" data-sets="${esc(e.sets)}" data-reps="${esc(e.reps)}">? Como fazer</button>`:`<button class="btn sm" data-act="rec"><span class="pulse" style="color:var(--acc)">●</span> Gravar</button><button class="btn sm" data-act="help" data-name="${esc(e.name)}" data-sets="${esc(e.sets)}" data-reps="${esc(e.reps)}">? Como fazer</button><button class="btn sm ghost" data-act="skipex">Pular</button>`}</div>
+ <div class="row" style="justify-content:center;margin-top:10px">${rest?`<button class="btn sm" data-act="plus">+15 s</button><button class="btn sm" data-act="skiprest">Pular descanso</button><button class="btn sm" data-act="help" data-name="${esc(e.name)}" data-sets="${esc(e.sets)}" data-reps="${esc(e.reps)}" data-yt="${esc(e.yt||'')}">▶ Vídeo e dicas</button>`:`<button class="btn sm" data-act="rec"><span class="pulse" style="color:var(--acc)">●</span> Gravar</button><button class="btn sm" data-act="help" data-name="${esc(e.name)}" data-sets="${esc(e.sets)}" data-reps="${esc(e.reps)}" data-yt="${esc(e.yt||'')}">▶ Vídeo e dicas</button><button class="btn sm ghost" data-act="skipex">Pular</button>`}</div>
  ${run.clips.length?`<p class="note" style="text-align:center">${run.clips.length} vídeo${run.clips.length>1?'s':''} neste treino</p>`:''}
  <div class="next"><span>${nx?'Próximo: '+esc(nx.name):'Último exercício'}</span><span>${nx?esc(nx.sets)+'×'+esc(nx.reps):''}</span></div>
  <div class="bar"><div class="in">${rest?`<button class="btn big amb" data-act="skiprest">Começar série ${run.s}</button>`:`<button class="btn big pri" data-act="setdone">Série feita</button>`}</div></div>`;
@@ -631,7 +632,7 @@ function doImport(){
 /* ligação direta com o Claude: treinos.json no repositório */
 const FEED_ON=/github\.io$/.test(location.hostname)||/[?&]feed=1/.test(location.search);
 let FEED=null;
-const normW=x=>{const str=v=>String(v??'').slice(0,80);return {id:str(x.id)||uid(),rev:+x.rev||1,fromClaude:true,name:str(x.name)||'Treino',days:(x.days||[]).map(String).filter(k=>DAYS.includes(k)),groups:(x.groups||[]).map(String).filter(g=>GR[g]),ex:(x.ex||[]).slice(0,20).map(e=>({id:str(e.id)||uid(),name:str(e.name)||'Exercício',sets:Math.max(1,Math.min(10,parseInt(e.sets)||3)),reps:str(e.reps).slice(0,12),load:str(e.load).slice(0,6),rest:Math.max(0,Math.min(600,parseInt(e.rest)||60)),note:str(e.note)}))}};
+const normW=x=>{const str=v=>String(v??'').slice(0,80);return {id:str(x.id)||uid(),rev:+x.rev||1,fromClaude:true,name:str(x.name)||'Treino',days:(x.days||[]).map(String).filter(k=>DAYS.includes(k)),groups:(x.groups||[]).map(String).filter(g=>GR[g]),ex:(x.ex||[]).slice(0,20).map(e=>({id:str(e.id)||uid(),name:str(e.name)||'Exercício',sets:Math.max(1,Math.min(10,parseInt(e.sets)||3)),reps:str(e.reps).slice(0,12),load:str(e.load).slice(0,6),rest:Math.max(0,Math.min(600,parseInt(e.rest)||60)),note:String(e.note??'').slice(0,160),yt:String(e.yt??'').slice(0,200)}))}};
 function syncBox(){
  if(!FEED||S.sync||S.cur!=='me')return '';
  const ps=Object.entries(FEED.pessoas||{});if(!ps.length)return '';
@@ -654,6 +655,50 @@ async function pullFeed(){
  }catch(e){}
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pullFeed()});
+
+/* dicas, calendário do mês e histórico de peso */
+const TIPS=[['Chegue perto da falha','Termine cada série com 1 ou 2 repetições sobrando. Se sobrou mais que isso, a carga está leve.'],['Progrida a carga','Bateu o topo das repetições em todas as séries? Na próxima vez suba 1 a 2,5 kg.'],['Anote a carga','Coloque o peso usado em cada exercício. Sem anotar, não dá para saber se você evoluiu.'],['Descanso conta','Nos exercícios pesados, descanse de 2 a 3 minutos. Nos isolados, 60 a 90 segundos bastam.'],['Técnica antes de peso','Se a execução quebrou, a série acabou. Reduza a carga e controle a descida.'],['Perna cresce com volume','Agachamento e leg press pesados, perto da falha, toda semana. Não pule o dia de perna.'],['Proteína e sono','Cerca de 1,6 a 2 g de proteína por kg de peso por dia e 7 a 8 horas de sono. Sem isso o treino rende menos.']];
+function tipBox(){
+ if(S.cur!=='me')return '';
+ const list=(FEED&&Array.isArray(FEED.dicas)&&FEED.dicas.length?FEED.dicas.map(d=>[d.titulo,d.texto]):TIPS);
+ const t=list[Math.floor(Date.now()/864e5)%list.length];
+ return `<div class="tip"><b>Dica do dia · ${esc(t[0])}</b><p>${esc(t[1])}</p></div>`;
+}
+let calOff=0;
+function calBox(){
+ const now=new Date(),m=new Date(now.getFullYear(),now.getMonth()+calOff,1),y=m.getFullYear(),mo=m.getMonth(),n=new Date(y,mo+1,0).getDate(),pad=m.getDay();
+ const set=new Set(S.h.map(h=>{const x=new Date(h.date);return x.getFullYear()===y&&x.getMonth()===mo?x.getDate():0}));
+ const cnt=[...set].filter(Boolean).length,isNow=calOff===0;
+ const cells=[...Array(pad)].map(()=>'<i class="x"></i>').concat([...Array(n)].map((_,i)=>`<i class="${set.has(i+1)?'on':''} ${isNow&&i+1===now.getDate()?'td':''}">${i+1}</i>`)).join('');
+ const title=m.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+ return `<div class="sec row" style="align-items:center"><h2 class="grow">Calendário</h2><button class="icon" data-act="calprev" aria-label="Mês anterior">‹</button><button class="icon" data-act="calnext" aria-label="Próximo mês" ${isNow?'disabled':''}>›</button></div>
+ <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><b>${esc(title.charAt(0).toUpperCase()+title.slice(1))}</b><span class="note">${cnt} dia${cnt===1?'':'s'} treinado${cnt===1?'':'s'}</span></div><div class="mcal">${['D','S','T','Q','Q','S','S'].map(d=>`<span>${d}</span>`).join('')}${cells}</div></div>`;
+}
+const PW=()=>{const p=P();return p&&Array.isArray(p.pw)?p.pw:[]};
+function wChart(pw){
+ if(pw.length<2)return '';
+ const W=340,H=130,px=28,py=14,ks=pw.map(x=>x.kg),mn=Math.min(...ks),mx=Math.max(...ks),rg=Math.max(1,mx-mn),t0=pw[0].d,t1=pw[pw.length-1].d,tr=Math.max(1,t1-t0);
+ const X=d=>px+(d-t0)/tr*(W-px-8),Y=k=>py+(mx-k)/rg*(H-py*2);
+ const pts=pw.map(x=>`${X(x.d).toFixed(1)},${Y(x.kg).toFixed(1)}`).join(' ');
+ return `<svg class="wchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico do peso"><text x="0" y="${py+4}" fill="#8a8a8a" font-size="11">${mx.toFixed(1)}</text><text x="0" y="${H-py+4}" fill="#8a8a8a" font-size="11">${mn.toFixed(1)}</text><line x1="${px}" x2="${W}" y1="${H-py}" y2="${H-py}" stroke="#222"/><polyline points="${pts}" fill="none" stroke="#16e07a" stroke-width="3" stroke-linejoin="round"/>${pw.map(x=>`<circle cx="${X(x.d).toFixed(1)}" cy="${Y(x.kg).toFixed(1)}" r="3.5" fill="#2b8cff"/>`).join('')}</svg>`;
+}
+function weightBox(){
+ const pw=PW(),last=pw[pw.length-1],first=pw[0],diff=last&&first&&pw.length>1?last.kg-first.kg:null;
+ const rows=pw.slice(-5).reverse().map(x=>`<div class="row" style="justify-content:space-between;padding:4px 0;border-top:1px solid var(--line)"><span class="note">${esc(new Date(x.d).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'2-digit'}))}</span><b>${x.kg.toFixed(1).replace('.',',')} kg</b></div>`).join('');
+ return `<div class="sec"><h2>Peso corporal</h2></div><div class="card">
+ ${last?`<div class="row" style="align-items:flex-end;gap:14px"><div><span class="label">Atual</span><b style="font:400 34px Anton">${last.kg.toFixed(1).replace('.',',')}</b> kg</div>${diff!==null?`<div><span class="label">Desde o início</span><b style="font:400 22px Anton;color:${diff>=0?'var(--acc)':'var(--amb)'}">${diff>0?'+':''}${diff.toFixed(1).replace('.',',')} kg</b></div>`:''}</div>`:'<p class="note" style="margin:0">Registre seu peso uma vez por semana, de manhã, para acompanhar a evolução.</p>'}
+ ${wChart(pw)}
+ <div class="row" style="margin-top:10px;gap:8px"><input id="pwin" inputmode="decimal" placeholder="Peso de hoje (kg)" style="flex:1"><button class="btn pri" data-act="pwadd">Registrar</button></div>
+ ${rows?`<div style="margin-top:10px">${rows}</div>`:''}</div>`;
+}
+function pwAdd(){
+ const p=P();if(!p){toast('Preencha o perfil primeiro');return}
+ const kg=parseFloat(String(($('#pwin')||{}).value||'').replace(',','.'));if(!(kg>20&&kg<400)){toast('Digite um peso válido');return}
+ const today=day0(Date.now()),pw=(Array.isArray(p.pw)?p.pw:[]).filter(x=>day0(x.d)!==today);pw.push({d:Date.now(),kg});pw.sort((a,b)=>a.d-b.d);
+ p.pw=pw.slice(-200);p.weight=String(kg).replace('.',',');p.updated=Date.now();
+ if(S.cur==='me'){S.p=p;remote('p',p)}else remote('o',p);
+ saveLocal();render();toast('Peso registrado');
+}
 
 /* desafio de 28 dias */
 const WEEKS=[['Base','Aprenda a execução e encontre a carga certa. Termine cada série com 2 ou 3 repetições sobrando.'],['Ritmo','Some 1 ou 2 repetições por série, ou 1 série a mais nos exercícios principais.'],['Intensidade','Suba a carga cerca de 5% e mantenha a técnica. Descanso no tempo certo.'],['Superação','Bata seus recordes. Esta é a semana de mostrar a evolução.']];
@@ -777,7 +822,7 @@ document.addEventListener('click',async ev=>{
  if(view.name==='edit')readEditor();
  if(act!=='del'&&act!=='pdel')armDel=null;
  switch(act){
-  case 'help':help(b.dataset.name,b.dataset.sets,b.dataset.reps);{const el=$('#anim');if(el)ANI.mount(el,b.dataset.name,b.dataset.sets,b.dataset.reps,sexNow())}break;
+  case 'help':help(b.dataset.name,b.dataset.sets,b.dataset.reps,b.dataset.yt);{const el=$('#anim');if(el)ANI.mount(el,b.dataset.name,b.dataset.sets,b.dataset.reps,sexNow())}break;
   case 'home':view={name:'home'};render();break;
   case 'hist':view={name:'hist'};render();break;
   case 'prof':pDraft=null;view={name:'prof'};render();break;
@@ -787,6 +832,9 @@ document.addEventListener('click',async ev=>{
   case 'chstart':S.ch={start:Date.now()};saveLocal();remote('c',{id:'me',...S.ch});render();toast('Desafio começou. Dia 1!');break;
   case 'syncme':S.sync=b.dataset.id;saveLocal();applyFeed();render();toast('Pronto! Treinos do Claude ligados');break;
   case 'syncoff':S.sync=null;saveLocal();view={name:'home'};render();break;
+  case 'calprev':{const y=scrollY;calOff--;render();scrollTo(0,y)}break;
+  case 'calnext':{const y=scrollY;if(calOff<0)calOff++;render();scrollTo(0,y)}break;
+  case 'pwadd':{const y=scrollY;pwAdd();scrollTo(0,y)}break;
   case 'who':S.cur=b.dataset.id;saveLocal();loadChat();render();break;
   case 'send':view={name:'send'};render();break;
   case 'copylink':{const l=sendLink();try{await navigator.clipboard.writeText(l);toast('Link copiado. Mande pelo WhatsApp')}catch(e){const t=$('#linkbox');if(t){t.classList.remove('hidden');t.select()}toast('Copie o link abaixo')}break}

@@ -7,7 +7,7 @@
    "treinos": [
     {
      "id": "claude-a",
-     "rev": 2,
+     "rev": 3,
      "name": "Treino A · Peito",
      "days": [
       "seg"
@@ -17,7 +17,9 @@
       "triceps",
       "ombros",
       "costas",
-      "biceps"
+      "biceps",
+      "pernas",
+      "gluteos"
      ],
      "ex": [
       {
@@ -25,40 +27,45 @@
        "name": "Supino reto com barra",
        "sets": 3,
        "reps": "6-10",
-       "rest": 120,
-       "note": "Principal do dia. Carga pesada, 1 a 2 reps sobrando."
+       "rest": 150,
+       "note": "Principal do dia. Pesado, 1 a 2 reps sobrando.",
+       "yt": "supino reto com barra execução correta"
       },
       {
        "id": "claude-a2",
        "name": "Supino inclinado com halteres",
        "sets": 2,
        "reps": "8-12",
-       "rest": 90,
-       "note": ""
+       "rest": 120,
+       "note": "",
+       "yt": "supino inclinado com halteres execução correta"
       },
       {
        "id": "claude-a3",
-       "name": "Crossover ou crucifixo",
+       "name": "Crossover",
        "sets": 2,
        "reps": "10-15",
-       "rest": 60,
-       "note": "Alongue bem embaixo, aperte no meio."
+       "rest": 75,
+       "note": "Alongue bem e aperte no meio.",
+       "yt": "crossover peito polia execução correta"
       },
       {
        "id": "claude-a4",
        "name": "Tríceps na polia (corda)",
-       "sets": 3,
+       "sets": 2,
        "reps": "10-12",
-       "rest": 60,
-       "note": ""
+       "rest": 75,
+       "note": "",
+       "yt": "triceps corda polia execução correta"
       },
       {
        "id": "claude-a5",
        "name": "Tríceps francês",
-       "sets": 2,
+       "sets": 1,
        "reps": "10-12",
-       "rest": 60,
-       "note": ""
+       "rest": 75,
+       "note": "Uma série até perto da falha.",
+       "yt": "triceps frances halter execução correta"
       },
       {
        "id": "claude-a6",
@@ -66,38 +73,51 @@
        "sets": 4,
        "reps": "12-15",
        "rest": 60,
-       "note": "Sem roubar: suba até a linha do ombro."
+       "note": "Suba até a linha do ombro, sem roubar.",
+       "yt": "elevação lateral halteres execução correta"
       },
       {
        "id": "claude-a7",
-       "name": "Puxada frontal",
-       "sets": 3,
-       "reps": "8-12",
-       "rest": 90,
-       "note": ""
+       "name": "Elevação frontal",
+       "sets": 2,
+       "reps": "10-12",
+       "rest": 60,
+       "note": "",
+       "yt": "elevação frontal halteres execução correta"
       },
       {
        "id": "claude-a8",
-       "name": "Remada baixa",
-       "sets": 2,
+       "name": "Puxada frontal",
+       "sets": 3,
        "reps": "8-12",
-       "rest": 90,
-       "note": "Entrou no lugar da elevação frontal: o ombro da frente já trabalha no supino."
+       "rest": 120,
+       "note": "",
+       "yt": "puxada frontal pulley execução correta"
       },
       {
        "id": "claude-a9",
        "name": "Rosca no banco inclinado",
        "sets": 3,
        "reps": "10-12",
-       "rest": 60,
-       "note": ""
+       "rest": 75,
+       "note": "",
+       "yt": "rosca inclinada banco halteres execução correta"
+      },
+      {
+       "id": "claude-a10",
+       "name": "Agachamento búlgaro (ou hack)",
+       "sets": 3,
+       "reps": "8-12 cada perna",
+       "rest": 120,
+       "note": "Estímulo extra de perna. Se o búlgaro desequilibrar, faça hack.",
+       "yt": "agachamento bulgaro execução correta"
       }
      ]
     },
     {
      "id": "claude-b",
-     "rev": 1,
-     "name": "Treino B · Inferiores",
+     "rev": 2,
+     "name": "Treino B · Pernas",
      "days": [
       "qua"
      ],
@@ -112,146 +132,172 @@
        "id": "claude-b1",
        "name": "Agachamento livre",
        "sets": 4,
-       "reps": "6-8",
-       "rest": 150,
-       "note": "Descer até a coxa paralela"
+       "reps": "6-10",
+       "rest": 180,
+       "note": "Principal do dia. Desça até pelo menos a coxa paralela ao chão.",
+       "yt": "agachamento livre barra execução correta"
       },
       {
        "id": "claude-b2",
        "name": "Stiff",
        "sets": 3,
        "reps": "8-10",
-       "rest": 120,
-       "note": ""
+       "rest": 150,
+       "note": "Quadril para trás, coluna neutra, sinta o posterior.",
+       "yt": "stiff barra execução correta"
       },
       {
        "id": "claude-b3",
        "name": "Leg press",
        "sets": 3,
-       "reps": "10-12",
-       "rest": 90,
-       "note": ""
+       "reps": "10-15",
+       "rest": 120,
+       "note": "",
+       "yt": "leg press 45 execução correta"
       },
       {
        "id": "claude-b4",
-       "name": "Cadeira flexora",
-       "sets": 3,
-       "reps": "10-12",
-       "rest": 60,
-       "note": ""
-      },
-      {
-       "id": "claude-b5",
        "name": "Cadeira extensora",
        "sets": 3,
        "reps": "12-15",
-       "rest": 60,
-       "note": ""
+       "rest": 75,
+       "note": "Segure 1 segundo em cima.",
+       "yt": "cadeira extensora execução correta"
+      },
+      {
+       "id": "claude-b5",
+       "name": "Cadeira flexora",
+       "sets": 4,
+       "reps": "10-12",
+       "rest": 75,
+       "note": "",
+       "yt": "cadeira flexora execução correta"
       },
       {
        "id": "claude-b6",
-       "name": "Elevação pélvica",
+       "name": "Panturrilha sentado",
        "sets": 3,
-       "reps": "10-12",
-       "rest": 90,
-       "note": ""
+       "reps": "12-15",
+       "rest": 60,
+       "note": "Pausa embaixo, subida completa.",
+       "yt": "panturrilha sentado maquina execução correta"
       },
       {
        "id": "claude-b7",
-       "name": "Panturrilha em pé",
-       "sets": 4,
+       "name": "Panturrilha no leg press",
+       "sets": 2,
        "reps": "12-15",
-       "rest": 45,
-       "note": ""
+       "rest": 60,
+       "note": "",
+       "yt": "panturrilha no leg press execução correta"
       },
       {
        "id": "claude-b8",
-       "name": "Prancha abdominal",
+       "name": "Abdominal na polia",
        "sets": 3,
-       "reps": "40s",
-       "rest": 45,
-       "note": ""
+       "reps": "10-15",
+       "rest": 60,
+       "note": "",
+       "yt": "abdominal na polia ajoelhado execução correta"
       }
      ]
     },
     {
      "id": "claude-c",
-     "rev": 1,
-     "name": "Treino C · Superiores",
+     "rev": 2,
+     "name": "Treino C · Costas",
      "days": [
       "sex"
      ],
      "groups": [
       "costas",
-      "peito",
       "ombros",
       "biceps",
-      "triceps"
+      "peito",
+      "triceps",
+      "pernas"
      ],
      "ex": [
       {
        "id": "claude-c1",
-       "name": "Barra fixa ou puxada",
-       "sets": 4,
-       "reps": "6-10",
+       "name": "Puxada pegada aberta",
+       "sets": 3,
+       "reps": "8-12",
        "rest": 120,
-       "note": ""
+       "note": "Principal do dia. Puxe com os cotovelos, peito para cima.",
+       "yt": "puxada aberta pulley execução correta"
       },
       {
        "id": "claude-c2",
-       "name": "Supino inclinado com barra",
-       "sets": 3,
+       "name": "Remada curvada com barra",
+       "sets": 2,
        "reps": "8-10",
-       "rest": 90,
-       "note": ""
+       "rest": 120,
+       "note": "",
+       "yt": "remada curvada com barra execução correta"
       },
       {
        "id": "claude-c3",
-       "name": "Remada baixa",
-       "sets": 3,
-       "reps": "10-12",
-       "rest": 75,
-       "note": ""
+       "name": "Crucifixo inverso na polia",
+       "sets": 2,
+       "reps": "12-15",
+       "rest": 60,
+       "note": "Trabalha o ombro de trás junto com as costas.",
+       "yt": "crucifixo inverso polia crossover execução correta"
       },
       {
        "id": "claude-c4",
-       "name": "Crossover",
-       "sets": 3,
-       "reps": "12-15",
+       "name": "Rosca concentrada",
+       "sets": 2,
+       "reps": "10-12",
        "rest": 60,
-       "note": ""
+       "note": "",
+       "yt": "rosca concentrada execução correta"
       },
       {
        "id": "claude-c5",
-       "name": "Elevação lateral",
-       "sets": 3,
-       "reps": "12-15",
-       "rest": 45,
-       "note": ""
+       "name": "Rosca martelo",
+       "sets": 1,
+       "reps": "10-12",
+       "rest": 60,
+       "note": "Uma série até perto da falha.",
+       "yt": "rosca martelo execução correta"
       },
       {
        "id": "claude-c6",
-       "name": "Face pull",
+       "name": "Supino reto com halteres",
        "sets": 3,
-       "reps": "12-15",
-       "rest": 60,
-       "note": "Puxar a corda até o rosto"
+       "reps": "8-12",
+       "rest": 120,
+       "note": "Variação para não repetir o supino de segunda.",
+       "yt": "supino reto com halteres execução correta"
       },
       {
        "id": "claude-c7",
-       "name": "Rosca martelo",
+       "name": "Tríceps na polia (barra reta)",
        "sets": 3,
        "reps": "10-12",
-       "rest": 60,
-       "note": ""
+       "rest": 75,
+       "note": "",
+       "yt": "triceps pulley barra reta execução correta"
       },
       {
        "id": "claude-c8",
-       "name": "Tríceps francês",
+       "name": "Elevação lateral",
+       "sets": 3,
+       "reps": "12-15",
+       "rest": 60,
+       "note": "",
+       "yt": "elevação lateral halteres execução correta"
+      },
+      {
+       "id": "claude-c9",
+       "name": "Mesa flexora",
        "sets": 3,
        "reps": "10-12",
-       "rest": 60,
-       "note": ""
+       "rest": 75,
+       "note": "Estímulo extra de posterior de coxa.",
+       "yt": "mesa flexora execução correta"
       }
      ]
     }
@@ -263,5 +309,35 @@
    "treinos": [],
    "remover": []
   }
- }
+ },
+ "dicas": [
+  {
+   "titulo": "Chegue perto da falha",
+   "texto": "Termine cada série com 1 ou 2 repetições sobrando. Se sobrou mais que isso, a carga está leve."
+  },
+  {
+   "titulo": "Progrida a carga",
+   "texto": "Bateu o topo das repetições em todas as séries? Na próxima vez suba 1 a 2,5 kg."
+  },
+  {
+   "titulo": "Anote a carga",
+   "texto": "Coloque o peso usado em cada exercício. Sem anotar, não dá para saber se você evoluiu."
+  },
+  {
+   "titulo": "Perna cresce com volume",
+   "texto": "Agora são 3 dias com perna na semana. Não corte o búlgaro nem a flexora quando estiver cansado."
+  },
+  {
+   "titulo": "Descanso conta",
+   "texto": "Nos exercícios pesados, descanse 2 a 3 minutos. Nos isolados, 60 a 90 segundos."
+  },
+  {
+   "titulo": "Técnica antes de peso",
+   "texto": "Se a execução quebrou, a série acabou. Controle a descida."
+  },
+  {
+   "titulo": "Proteína e sono",
+   "texto": "Cerca de 1,6 a 2 g de proteína por kg por dia e 7 a 8 horas de sono."
+  }
+ ]
 }
