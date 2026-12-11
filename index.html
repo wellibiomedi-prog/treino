@@ -289,7 +289,7 @@ let pDraft=null;const GOALS=['Hipertrofia','Emagrecimento','Força','Condicionam
 function profile(){
  const first=view.first,pid=view.pid||'me',src=pid==='me'?S.p:S.others.find(o=>o.id===pid),p=pDraft||(pDraft={name:'',sex:'',weight:'',height:'',...(src||{})});
  const other=pid!=='me';
- return `<div class="head"><div><h1>${first?'Bem-<em>vindo</em>':other?(src?'Perfil de <em>'+esc(firstName(src))+'</em>':'Nova <em>pessoa</em>'):'Meu <em>perfil</em>'}</h1><p>${first?'Cadastro rápido para montar seu app':other?'Monte e personalize os treinos dessa pessoa':'Seus dados ficam salvos com seus treinos'}</p></div>${other?'<button class="icon" data-act="prof" aria-label="Voltar">‹</button>':''}</div>
+ return `<div class="head"><div><h1>${first?'Bem-<em>vindo</em>':other?(src?'Perfil de <em>'+esc(firstName(src))+'</em>':'Nova <em>pessoa</em>'):'Meu <em>perfil</em>'}</h1><p>${first?'Cadastro rápido para montar seu app':other?'Monte e personalize os treinos dessa pessoa':'Seus dados ficam salvos com seus treinos'}</p></div>${other?'<button class="icon" data-act="prof" aria-label="Voltar">‹</button>':''}</div>${first?whoFirst():''}
  <label><span class="label">Nome</span><input id="pname" value="${esc(p.name)}" placeholder="Seu nome" autocomplete="given-name"></label>
  <span class="label" style="margin-top:14px">Sexo</span>
  <div class="seg"><button class="sexbtn ${p.sex==='m'?'on':''}" data-act="sex" data-v="m">${bodySVG('m',['peito','biceps','pernas','costas'],'Corpo masculino')}Masculino</button><button class="sexbtn ${p.sex==='f'?'on':''}" data-act="sex" data-v="f">${bodySVG('f',['gluteos','pernas','abdomen','ombros'],'Corpo feminino')}Feminino</button></div>
@@ -633,6 +633,11 @@ function doImport(){
 const FEED_ON=/github\.io$/.test(location.hostname)||/[?&]feed=1/.test(location.search);
 let FEED=null;
 const normW=x=>{const str=v=>String(v??'').slice(0,80);return {id:str(x.id)||uid(),rev:+x.rev||1,fromClaude:true,name:str(x.name)||'Treino',days:(x.days||[]).map(String).filter(k=>DAYS.includes(k)),groups:(x.groups||[]).map(String).filter(g=>GR[g]),ex:(x.ex||[]).slice(0,20).map(e=>({id:str(e.id)||uid(),name:str(e.name)||'Exercício',sets:Math.max(1,Math.min(10,parseInt(e.sets)||3)),reps:str(e.reps).slice(0,12),load:str(e.load).slice(0,6),rest:Math.max(0,Math.min(600,parseInt(e.rest)||60)),note:String(e.note??'').slice(0,160),yt:String(e.yt??'').slice(0,200)}))}};
+function feedProf(k){const f=((FEED&&FEED.pessoas||{})[k]||{}).perfil||{};const o={};if(f.nome)o.name=String(f.nome).slice(0,40);if(f.sexo==='f'||f.sexo==='m')o.sex=f.sexo;if(GOALS.includes(f.objetivo))o.goal=f.objetivo;if(+f.freq)o.freq=String(+f.freq);return o}
+function whoFirst(){
+ if(!FEED||S.sync)return '';const ps=Object.entries(FEED.pessoas||{});if(!ps.length)return '';
+ return `<div class="chal"><span class="wk">Ligado ao Claude</span><h3 style="margin:4px 0 6px">Quem é você?</h3><p class="note" style="margin:0 0 10px;font-size:14px">Toque no seu nome. Seus dados e seus treinos já vêm preenchidos.</p><div class="chips">${ps.map(([k,p])=>`<button class="chip" data-act="syncfirst" data-id="${esc(k)}">${esc(p.nome||k)}</button>`).join('')}</div></div>`;
+}
 function syncBox(){
  if(!FEED||S.sync||S.cur!=='me')return '';
  const ps=Object.entries(FEED.pessoas||{});if(!ps.length)return '';
@@ -650,7 +655,7 @@ function applyFeed(quiet){
 async function pullFeed(){
  if(!FEED_ON)return;
  try{const r=await fetch('treinos.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;FEED=await r.json();
-  if(!S.sync){const ks=Object.keys(FEED.pessoas||{});const n=norm(firstName(S.p)||'');const k=ks.find(k=>n&&norm(FEED.pessoas[k].nome||k).startsWith(n));if(k){S.sync=k;saveLocal()}else if(view.name==='home')render();}
+  if(!S.sync){const ks=Object.keys(FEED.pessoas||{});const n=norm(firstName(S.p)||'');const k=ks.find(k=>n&&norm(FEED.pessoas[k].nome||k).startsWith(n));if(k){S.sync=k;saveLocal()}else if(view.name==='home'||(view.name==='prof'&&view.first))render();}
   applyFeed();
  }catch(e){}
 }
@@ -830,7 +835,8 @@ document.addEventListener('click',async ev=>{
   case 'pedit':pDraft=null;view={name:'prof',pid:id};render();break;
   case 'pdel':if(armDel===id){S.others=S.others.filter(o=>o.id!==id);S.w.filter(w=>w.owner===id).forEach(w=>delW(w.id));remote('o',{id},true);if(S.cur===id){S.cur='me';loadChat()}saveLocal();armDel=null;view={name:'prof'};render();toast('Pessoa removida')}else{armDel=id;render()}break;
   case 'chstart':S.ch={start:Date.now()};saveLocal();remote('c',{id:'me',...S.ch});render();toast('Desafio começou. Dia 1!');break;
-  case 'syncme':S.sync=b.dataset.id;saveLocal();applyFeed();render();toast('Pronto! Treinos do Claude ligados');break;
+  case 'syncfirst':S.sync=b.dataset.id;pDraft={...(pDraft||{}),...feedProf(S.sync)};saveLocal();applyFeed(true);render();break;
+  case 'syncme':S.sync=b.dataset.id;if(S.p){const f=feedProf(S.sync);['sex','goal','freq'].forEach(k=>{if(!S.p[k]&&f[k])S.p[k]=f[k]})}saveLocal();applyFeed();render();toast('Pronto! Treinos do Claude ligados');break;
   case 'syncoff':S.sync=null;saveLocal();view={name:'home'};render();break;
   case 'calprev':{const y=scrollY;calOff--;render();scrollTo(0,y)}break;
   case 'calnext':{const y=scrollY;if(calOff<0)calOff++;render();scrollTo(0,y)}break;

@@ -116,7 +116,7 @@
     },
     {
      "id": "claude-b",
-     "rev": 2,
+     "rev": 3,
      "name": "Treino B · Pernas",
      "days": [
       "qua"
@@ -183,15 +183,6 @@
        "yt": "panturrilha sentado maquina execução correta"
       },
       {
-       "id": "claude-b7",
-       "name": "Panturrilha no leg press",
-       "sets": 2,
-       "reps": "12-15",
-       "rest": 60,
-       "note": "",
-       "yt": "panturrilha no leg press execução correta"
-      },
-      {
        "id": "claude-b8",
        "name": "Abdominal na polia",
        "sets": 3,
@@ -204,7 +195,7 @@
     },
     {
      "id": "claude-c",
-     "rev": 2,
+     "rev": 3,
      "name": "Treino C · Costas",
      "days": [
       "sex"
@@ -215,7 +206,8 @@
       "biceps",
       "peito",
       "triceps",
-      "pernas"
+      "pernas",
+      "panturrilha"
      ],
      "ex": [
       {
@@ -298,15 +290,252 @@
        "rest": 75,
        "note": "Estímulo extra de posterior de coxa.",
        "yt": "mesa flexora execução correta"
+      },
+      {
+       "id": "claude-c10",
+       "name": "Panturrilha no leg press",
+       "sets": 2,
+       "reps": "12-15",
+       "rest": 60,
+       "note": "Segunda sessão de panturrilha da semana.",
+       "yt": "panturrilha no leg press execução correta"
       }
      ]
     }
    ],
-   "remover": []
+   "remover": [],
+   "perfil": {
+    "nome": "Wellington",
+    "sexo": "m",
+    "objetivo": "Hipertrofia",
+    "freq": 3
+   }
   },
-  "esposa": {
-   "nome": "Esposa",
-   "treinos": [],
+  "keili": {
+   "nome": "Keili",
+   "perfil": {
+    "nome": "Keili",
+    "sexo": "f",
+    "objetivo": "Emagrecimento",
+    "freq": 3
+   },
+   "treinos": [
+    {
+     "id": "keili-a",
+     "rev": 1,
+     "name": "Treino A · Corpo todo",
+     "days": [
+      "seg"
+     ],
+     "groups": [
+      "pernas",
+      "gluteos",
+      "peito",
+      "costas",
+      "ombros",
+      "abdomen"
+     ],
+     "ex": [
+      {
+       "id": "keili-a1",
+       "name": "Agachamento (goblet ou livre)",
+       "sets": 3,
+       "reps": "8-12",
+       "rest": 120,
+       "note": "Termine com 1 a 3 repetições sobrando.",
+       "yt": "agachamento goblet execução correta"
+      },
+      {
+       "id": "keili-a2",
+       "name": "Elevação pélvica",
+       "sets": 3,
+       "reps": "8-12",
+       "rest": 90,
+       "note": "Segure 1 segundo em cima.",
+       "yt": "elevação pélvica hip thrust execução correta"
+      },
+      {
+       "id": "keili-a3",
+       "name": "Supino com halteres",
+       "sets": 3,
+       "reps": "8-12",
+       "rest": 90,
+       "note": "",
+       "yt": "supino reto com halteres execução correta"
+      },
+      {
+       "id": "keili-a4",
+       "name": "Puxada frontal",
+       "sets": 3,
+       "reps": "10-12",
+       "rest": 90,
+       "note": "",
+       "yt": "puxada frontal pulley execução correta"
+      },
+      {
+       "id": "keili-a5",
+       "name": "Elevação lateral",
+       "sets": 2,
+       "reps": "12-15",
+       "rest": 60,
+       "note": "",
+       "yt": "elevação lateral halteres execução correta"
+      },
+      {
+       "id": "keili-a6",
+       "name": "Prancha",
+       "sets": 3,
+       "reps": "30-45s",
+       "rest": 60,
+       "note": "Quadril alinhado, abdômen contraído.",
+       "yt": "prancha abdominal execução correta"
+      }
+     ]
+    },
+    {
+     "id": "keili-b",
+     "rev": 1,
+     "name": "Treino B · Corpo todo",
+     "days": [
+      "qua"
+     ],
+     "groups": [
+      "pernas",
+      "gluteos",
+      "costas",
+      "ombros",
+      "panturrilha"
+     ],
+     "ex": [
+      {
+       "id": "keili-b1",
+       "name": "Leg press",
+       "sets": 3,
+       "reps": "10-15",
+       "rest": 120,
+       "note": "",
+       "yt": "leg press 45 execução correta"
+      },
+      {
+       "id": "keili-b2",
+       "name": "Stiff com halteres",
+       "sets": 3,
+       "reps": "8-12",
+       "rest": 90,
+       "note": "Quadril para trás, coluna neutra.",
+       "yt": "stiff com halteres execução correta"
+      },
+      {
+       "id": "keili-b3",
+       "name": "Remada baixa",
+       "sets": 3,
+       "reps": "10-12",
+       "rest": 90,
+       "note": "",
+       "yt": "remada baixa execução correta"
+      },
+      {
+       "id": "keili-b4",
+       "name": "Desenvolvimento com halteres",
+       "sets": 2,
+       "reps": "8-12",
+       "rest": 90,
+       "note": "",
+       "yt": "desenvolvimento com halteres sentado execução correta"
+      },
+      {
+       "id": "keili-b5",
+       "name": "Cadeira abdutora",
+       "sets": 2,
+       "reps": "15-20",
+       "rest": 60,
+       "note": "",
+       "yt": "cadeira abdutora execução correta"
+      },
+      {
+       "id": "keili-b6",
+       "name": "Panturrilha em pé",
+       "sets": 2,
+       "reps": "12-15",
+       "rest": 60,
+       "note": "",
+       "yt": "panturrilha em pé execução correta"
+      }
+     ]
+    },
+    {
+     "id": "keili-c",
+     "rev": 1,
+     "name": "Treino C · Corpo todo",
+     "days": [
+      "sex"
+     ],
+     "groups": [
+      "pernas",
+      "gluteos",
+      "peito",
+      "costas",
+      "triceps",
+      "biceps"
+     ],
+     "ex": [
+      {
+       "id": "keili-c1",
+       "name": "Agachamento búlgaro",
+       "sets": 3,
+       "reps": "8-12 cada perna",
+       "rest": 90,
+       "note": "Se desequilibrar, apoie a mão em algo.",
+       "yt": "agachamento bulgaro execução correta"
+      },
+      {
+       "id": "keili-c2",
+       "name": "Cadeira flexora",
+       "sets": 3,
+       "reps": "10-12",
+       "rest": 75,
+       "note": "",
+       "yt": "cadeira flexora execução correta"
+      },
+      {
+       "id": "keili-c3",
+       "name": "Supino inclinado com halteres",
+       "sets": 3,
+       "reps": "8-12",
+       "rest": 90,
+       "note": "",
+       "yt": "supino inclinado com halteres execução correta"
+      },
+      {
+       "id": "keili-c4",
+       "name": "Remada unilateral com halter",
+       "sets": 3,
+       "reps": "10-12",
+       "rest": 90,
+       "note": "",
+       "yt": "remada unilateral halter execução correta"
+      },
+      {
+       "id": "keili-c5",
+       "name": "Tríceps na polia (corda)",
+       "sets": 2,
+       "reps": "12",
+       "rest": 60,
+       "note": "",
+       "yt": "triceps corda polia execução correta"
+      },
+      {
+       "id": "keili-c6",
+       "name": "Rosca com halteres",
+       "sets": 2,
+       "reps": "12",
+       "rest": 60,
+       "note": "",
+       "yt": "rosca alternada halteres execução correta"
+      }
+     ]
+    }
+   ],
    "remover": []
   }
  },
@@ -324,8 +553,8 @@
    "texto": "Coloque o peso usado em cada exercício. Sem anotar, não dá para saber se você evoluiu."
   },
   {
-   "titulo": "Perna cresce com volume",
-   "texto": "Agora são 3 dias com perna na semana. Não corte o búlgaro nem a flexora quando estiver cansado."
+   "titulo": "Não pule perna",
+   "texto": "Pernas e glúteos são os maiores músculos do corpo. Não corte esses exercícios quando estiver cansado."
   },
   {
    "titulo": "Descanso conta",
