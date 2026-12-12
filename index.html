@@ -307,7 +307,7 @@ function profile(){
  <span class="label" style="margin-top:14px">Nível</span><div class="chips" style="margin-top:4px">${['Iniciante','Intermediário','Avançado'].map(g=>`<button class="chip ${p.level===g?'on':''}" data-act="pset" data-k="level" data-v="${g}">${g}</button>`).join('')}</div>
  <div class="card" style="margin-top:14px" id="imcbox">${imcBox(p)}</div>
  ${first?'<div style="text-align:center;margin-top:10px"><button class="btn ghost" data-act="pskip">Agora não</button></div>':''}
- ${!first&&!other&&!(window.claude&&window.claude.use)?`<div class="sec"><h2>Personal IA</h2></div><div class="card"><p class="note" style="margin:0 0 8px;font-size:14px">${apiKey()?'<b style="color:var(--acc)">Chave salva neste celular.</b> O personal responde dentro do app.':'Cole sua chave da API da Anthropic para o personal responder dentro do app. Ela fica guardada só neste celular.'}</p><div class="row" style="gap:8px"><input id="apikey" type="password" autocomplete="off" placeholder="${apiKey()?'•••• '+esc(apiKey().slice(-4)):'sk-ant-...'}" style="flex:1"><button class="btn pri" data-act="keysave">Salvar</button></div>${apiKey()?'<button class="btn sm ghost" style="margin-top:8px" data-act="keydel">Remover chave</button>':''}</div>`:''}${!first&&!other&&S.sync&&FEED?`<p class="note" style="margin-top:14px">Ligado ao Claude como <b>${esc((FEED.pessoas[S.sync]||{}).nome||S.sync)}</b>. <button class="btn sm" data-act="syncoff">Trocar</button></p>`:''}${!first&&!other?`<div class="sec"><h2>Outras pessoas</h2></div><div class="list">${S.others.map(o=>`<div class="li" style="grid-template-columns:minmax(0,1fr) auto"><span><b>${esc(o.name)}</b><br><span class="note">${esc([o.goal,o.freq?o.freq+'x por semana':''].filter(Boolean).join(' · ')||'Sem objetivo')} · ${S.w.filter(w=>w.owner===o.id).length} treinos</span></span><button class="btn sm" data-act="pedit" data-id="${esc(o.id)}">Editar</button></div>`).join('')}<div class="li" style="grid-template-columns:1fr"><button class="btn" data-act="padd">+ Adicionar pessoa</button></div></div><p class="note">Monte o treino de outra pessoa aqui, com ajuda do Personal IA, e envie para o celular dela.</p><div style="height:70px"></div>`:''}
+ ${!first&&!other&&S.sync&&FEED?`<p class="note" style="margin-top:14px">Ligado ao Claude como <b>${esc((FEED.pessoas[S.sync]||{}).nome||S.sync)}</b>. <button class="btn sm" data-act="syncoff">Trocar</button></p>`:''}${!first&&!other?`<div class="sec"><h2>Outras pessoas</h2></div><div class="list">${S.others.map(o=>`<div class="li" style="grid-template-columns:minmax(0,1fr) auto"><span><b>${esc(o.name)}</b><br><span class="note">${esc([o.goal,o.freq?o.freq+'x por semana':''].filter(Boolean).join(' · ')||'Sem objetivo')} · ${S.w.filter(w=>w.owner===o.id).length} treinos</span></span><button class="btn sm" data-act="pedit" data-id="${esc(o.id)}">Editar</button></div>`).join('')}<div class="li" style="grid-template-columns:1fr"><button class="btn" data-act="padd">+ Adicionar pessoa</button></div></div><p class="note">Monte o treino de outra pessoa aqui, com ajuda do Personal IA, e envie para o celular dela.</p><div style="height:70px"></div>`:''}
  ${other&&src?`<div style="text-align:center;margin-top:16px"><button class="btn danger" data-act="pdel" data-id="${esc(src.id)}">${armDel===src.id?'Toque de novo para remover':'Remover pessoa e os treinos dela'}</button></div><div style="height:70px"></div>`:''}
  ${first?'':'<div style="height:100px"></div>'+tabs('prof')}
  <div class="bar" style="${first?'':'bottom:calc(env(safe-area-inset-bottom) + 70px);background:none'}"><div class="in"><button class="btn big pri" data-act="psave">${first?'Salvar e começar':'Salvar perfil'}</button></div></div>`;
@@ -553,53 +553,6 @@ function done(){
 
 /* Personal IA (Claude) */
 let ai=null,sampleTools=false,coachCtl=null,coachBusy=false;
-/* Personal IA fora do Claude: chave da API guardada só neste aparelho */
-const KEYLS='treinos.apikey';
-const apiKey=()=>{try{return localStorage.getItem(KEYLS)||''}catch(e){return ''}};
-function apiAI(msgs,opt){
- return (async()=>{
-  const key=apiKey();if(!key){const e=new Error('sem chave');e.code='no_key';throw e}
-  const system=msgs[0]&&msgs[0].role==='user'?msgs[0].content:'';
-  const conv=msgs.slice(system?1:0).map(m=>({role:m.role,content:m.content}));
-  const tools=(opt.tools||[]).map(t=>({name:t.name,description:t.description,input_schema:t.inputSchema}));
-  let shown='',truncated=false;
-  for(let turn=0;turn<8;turn++){
-   const body={model:'claude-opus-5-5',max_tokens:8000,stream:true,system,messages:conv,output_config:{effort:'low'},fallbacks:'default'};
-   if(tools.length)body.tools=tools;
-   const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:opt.signal,headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2026-10-21','anthropic-beta':'server-side-fallback-2026-07-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)});
-   if(!r.ok){let m='';try{m=(await r.json()).error?.message||''}catch(e){}const e=new Error(m);e.code=r.status===401||r.status===403?'bad_key':r.status===429?'rate_limited':r.status===529?'overloaded':r.status===400&&/credit|balance/i.test(m)?'no_credit':'api';e.detail=m;throw e}
-   const blocks=[];let stop=null;
-   const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
-   const onEv=ev=>{
-    if(ev.type==='content_block_start'){const b={...ev.content_block};if(b.type==='tool_use'){b._json='';b.input={}}if(b.type==='text')b.text=b.text||'';if(b.type==='thinking'){b.thinking=b.thinking||'';b.signature=b.signature||''}blocks[ev.index]=b}
-    else if(ev.type==='content_block_delta'){const b=blocks[ev.index],d=ev.delta;if(!b)return;
-     if(d.type==='text_delta'){b.text+=d.text;shown+=d.text;opt.onText&&opt.onText({text:shown})}
-     else if(d.type==='input_json_delta')b._json+=d.partial_json;
-     else if(d.type==='thinking_delta')b.thinking+=d.thinking;
-     else if(d.type==='signature_delta')b.signature+=d.signature}
-    else if(ev.type==='content_block_stop'){const b=blocks[ev.index];if(b&&b.type==='tool_use'){try{b.input=b._json?JSON.parse(b._json):{}}catch(e){b.input=null}}}
-    else if(ev.type==='message_delta'){stop=ev.delta&&ev.delta.stop_reason||stop}
-    else if(ev.type==='error'){const e=new Error(ev.error?.message||'');e.code=ev.error?.type==='overloaded_error'?'overloaded':'api';throw e}
-   };
-   for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
-    while((i=buf.indexOf('\n\n'))>=0){const chunk=buf.slice(0,i);buf=buf.slice(i+2);const line=chunk.split('\n').find(l=>l.startsWith('data:'));if(!line)continue;let ev;try{ev=JSON.parse(line.slice(5))}catch(e){continue}onEv(ev)}}
-   if(stop==='refusal'){shown+=(shown?'\n\n':'')+'Não posso ajudar com esse pedido.';break}
-   if(stop==='max_tokens')truncated=true;
-   const clean=blocks.filter(Boolean).map(b=>{const c={...b};delete c._json;return c});
-   if(stop!=='tool_use')break;
-   conv.push({role:'assistant',content:clean});
-   const results=clean.filter(b=>b.type==='tool_use').map(b=>{const t=(opt.tools||[]).find(t=>t.name===b.name);
-    try{if(!t)throw new Error('ferramenta desconhecida');if(!b.input)throw new Error('JSON inválido, envie de novo');return {type:'tool_result',tool_use_id:b.id,content:String(t.execute(b.input))}}
-    catch(e){return {type:'tool_result',tool_use_id:b.id,content:String(e.message||e),is_error:true}}});
-   conv.push({role:'user',content:results});
-   if(shown&&!/\n$/.test(shown)){shown+='\n\n';}
-  }
-  return {text:shown.trim(),truncated};
- })();
-}
-function useApiAI(){if(!(window.claude&&window.claude.use)&&apiKey()){ai=apiAI;sampleTools=true}else if(ai===apiAI){ai=null;sampleTools=false}}
-useApiAI();
-
 const CH={turns:[]};const chatKey=()=>LS+'.chat'+(S.cur==='me'?'':'.'+S.cur);
 function loadChat(){CH.turns=[];try{const c=JSON.parse(localStorage.getItem(chatKey())||'null');if(c&&Array.isArray(c.turns))CH.turns=c.turns.slice(-30)}catch(e){}}
 loadChat();
@@ -638,7 +591,7 @@ function coach(){
  <div class="chat" id="chat"></div>
  <div class="composer"><div class="in">${ai?`<div class="sugg">${sug.map(q=>`<button class="chip" data-act="ask" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
  <form id="askf"><textarea id="askt" rows="1" placeholder="${first?esc(first)+', pergunte':'Pergunte'} ao seu personal…"></textarea><button class="btn pri" id="askb" type="submit">${coachBusy?'Parar':'Enviar'}</button></form>`:
- `<p class="note" style="margin:4px 0 8px">Para o personal responder aqui dentro, coloque sua chave da API no <b>Perfil</b>. Sem chave, este botão abre o Claude com seu perfil e treinos já na pergunta.</p><a class="btn pri" style="width:100%" target="_blank" rel="noopener" href="${esc('https://claude.ai/new?q='+encodeURIComponent(RULES().slice(0,6000)+'\n\nMinha pergunta: monte o melhor plano da semana para mim.'))}">Abrir o Personal no Claude</a>`}</div></div>
+ `<p class="note" style="margin:4px 0 8px">Para montar ou mudar um treino, peça ao Claude no seu projeto: ele salva e o treino aparece aqui sozinho. Para tirar uma dúvida rápida, este botão abre o Claude com seu perfil e treinos já na pergunta.</p><a class="btn pri" style="width:100%" target="_blank" rel="noopener" href="${esc('https://claude.ai/new?q='+encodeURIComponent(RULES().slice(0,6000)+'\n\nMinha pergunta: monte o melhor plano da semana para mim.'))}">Abrir o Personal no Claude</a>`}</div></div>
  ${tabs('coach')}`;
 }
 function renderChat(){
@@ -659,7 +612,7 @@ async function askCoach(q){
   if(sampleTools)opt.tools=[TOOL];
   const r=await ai(msgs,opt);cur.content=r.text+(r.truncated?'\n\n(resposta cortada: peça em partes)':'');
  }catch(e){
-  cur.content=(e&&e.text?e.text+'\n\n':'')+(e?.code==='cancelled'?'(parado)':e?.code==='not_granted'?'Você não liberou o Claude para este app. Abra de novo e toque em Permitir.':e?.code==='rate_limited'?'Muitas perguntas seguidas ou limite de uso atingido. Tente daqui a pouco.':e?.code==='session_expired'?'Entre de novo na sua conta Claude.':e?.code==='bad_key'?'A chave da API não funcionou. Confira no Perfil.':e?.code==='no_credit'?'Sem crédito na conta da API. Adicione crédito no console da Anthropic.':e?.code==='overloaded'?'O Claude está sobrecarregado agora. Tente em instantes.':e?.name==='TypeError'?'Sem internet ou conexão bloqueada. Tente de novo.':'Não consegui responder agora. Tente de novo.');
+  cur.content=(e&&e.text?e.text+'\n\n':'')+(e?.code==='cancelled'?'(parado)':e?.code==='not_granted'?'Você não liberou o Claude para este app. Abra de novo e toque em Permitir.':e?.code==='rate_limited'?'Muitas perguntas seguidas ou limite de uso atingido. Tente daqui a pouco.':e?.code==='session_expired'?'Entre de novo na sua conta Claude.':'Não consegui responder agora. Tente de novo.');
  }
  coachBusy=false;coachCtl=null;CH.turns=CH.turns.filter(t=>t.content);saveChat();if(view.name==='coach')render();
 }
@@ -917,8 +870,6 @@ document.addEventListener('click',async ev=>{
   case 'calprev':{const y=scrollY;calOff--;render();scrollTo(0,y)}break;
   case 'calnext':{const y=scrollY;if(calOff<0)calOff++;render();scrollTo(0,y)}break;
   case 'pwadd':{const y=scrollY;pwAdd();scrollTo(0,y)}break;
-  case 'keysave':{const v=(($('#apikey')||{}).value||'').trim();if(!/^sk-ant-/.test(v)){toast('Chave inválida: começa com sk-ant-');break}try{localStorage.setItem(KEYLS,v)}catch(e){}useApiAI();const y=scrollY;render();scrollTo(0,y);toast('Chave salva neste celular')}break;
-  case 'keydel':try{localStorage.removeItem(KEYLS)}catch(e){}useApiAI();{const y=scrollY;render();scrollTo(0,y)}toast('Chave removida');break;
   case 'who':S.cur=b.dataset.id;saveLocal();loadChat();render();break;
   case 'send':view={name:'send'};render();break;
   case 'copylink':{const l=sendLink();try{await navigator.clipboard.writeText(l);toast('Link copiado. Mande pelo WhatsApp')}catch(e){const t=$('#linkbox');if(t){t.classList.remove('hidden');t.select()}toast('Copie o link abaixo')}break}
