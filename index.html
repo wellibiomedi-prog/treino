@@ -451,12 +451,15 @@ function render(){
  a.classList.toggle('run',v==='run');a.innerHTML=v==='import'?importV():v==='send'?send():v==='coach'?coach():v==='prof'?profile():v==='home'?home():v==='hist'?hist():v==='detail'?detail():v==='edit'?editor():v==='run'?player():done();
  fillDemos();if(v==='coach')renderChat();else window.scrollTo(0,0);
 }
+let org=false;
+const myW=()=>S.w.filter(mine).map((w,k)=>[w,k]).sort((a,b)=>((a[0].ord??1e9)-(b[0].ord??1e9))||String(a[0].name).localeCompare(String(b[0].name),'pt-BR')||a[1]-b[1]).map(x=>x[0]);
+function moveW(id,d){const L=myW(),i=L.findIndex(w=>w.id===id),j=i+d;if(i<0||j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];L.forEach((w,k)=>{if(w.ord!==k){w.ord=k;remote('w',w)}});saveLocal()}
 function home(){
- const ws=S.w.filter(mine).map(w=>`<button class="wc" data-act="open" data-id="${esc(w.id)}"><span class="bodytile">${bodySVG(sexNow(),groupsOfW(w),w.name)}<b>${esc(letter(w))}</b></span><h3>${esc(w.name||'Sem nome')}${w.sample?'<span class="tag">sugerido</span>':''}</h3><span class="chev">›</span><span class="meta">${(w.days||[]).length?`<span class="wdays">${w.days.map(d=>DL[d]).join(' · ')}</span> · `:''}${w.ex.length} exercícios · ~${est(w)} min</span></button>`).join('');
+ const ws=myW().map((w,k,arr)=>org?`<div class="wc" style="cursor:default"><span class="bodytile">${bodySVG(sexNow(),groupsOfW(w),w.name)}<b>${esc(letter(w))}</b></span><h3>${esc(w.name||'Sem nome')}</h3><span class="row" style="grid-row:span 2;gap:4px"><button class="icon sm" data-act="wup" data-id="${esc(w.id)}" aria-label="Subir" ${k?'':'disabled'}>↑</button><button class="icon sm" data-act="wdown" data-id="${esc(w.id)}" aria-label="Descer" ${k<arr.length-1?'':'disabled'}>↓</button><button class="icon sm" data-act="edit" data-id="${esc(w.id)}" aria-label="Editar exercícios">✎</button></span><span class="meta">${w.ex.length} exercícios</span></div>`:`<button class="wc" data-act="open" data-id="${esc(w.id)}"><span class="bodytile">${bodySVG(sexNow(),groupsOfW(w),w.name)}<b>${esc(letter(w))}</b></span><h3>${esc(w.name||'Sem nome')}${w.sample?'<span class="tag">sugerido</span>':''}</h3><span class="chev">›</span><span class="meta">${(w.days||[]).length?`<span class="wdays">${w.days.map(d=>DL[d]).join(' · ')}</span> · `:''}${w.ex.length} exercícios · ~${est(w)} min</span></button>`).join('');
  const last=S.h[0],td=DAYS[new Date().getDay()],tw=S.w.filter(mine).find(w=>(w.days||[]).includes(td));
  const today=tw?`<button class="today" data-act="open" data-id="${esc(tw.id)}"><span class="bodytile">${bodySVG(sexNow(),groupsOfW(tw),tw.name)}</span><span class="k">Hoje · ${DL[td]}</span><h3>${esc(tw.name)}</h3></button>`:(S.w.filter(mine).some(w=>(w.days||[]).length)?`<div class="today" style="cursor:default;grid-template-columns:1fr"><span class="k">Hoje · ${DL[td]}</span><h3>Dia de descanso</h3><span class="note">Recuperar também é treino.</span></div>`:'');
  return `<div class="head"><div><h1>${S.cur==='me'?'Bora':'Treino de'}${P()&&P().name?(S.cur==='me'?', ':' ')+'<em>'+esc(firstName(P()))+'</em>':' <em>treinar</em>'}</h1><p>${last?`Último: ${esc(last.name)} · ${esc(new Date(last.date).toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'}))}`:'Escolha o treino de hoje. Sem desculpa.'}</p></div><button class="icon acc" data-act="new" aria-label="Novo treino">+</button></div>
- ${S.others.length?`<div class="chips" style="margin:-4px 0 14px">${[{id:'me',name:S.p?.name||'Eu'},...S.others].map(o=>`<button class="chip ${S.cur===o.id?'on':''}" data-act="who" data-id="${esc(o.id)}">${esc(firstName(o)||'Eu')}</button>`).join('')}</div>`:''}${syncBox()}${tipBox()}${chalBox()}${today}${ws||'<div class="empty">Nenhum treino ainda. Toque em + para criar.</div>'}
+ ${S.others.length?`<div class="chips" style="margin:-4px 0 14px">${[{id:'me',name:S.p?.name||'Eu'},...S.others].map(o=>`<button class="chip ${S.cur===o.id?'on':''}" data-act="who" data-id="${esc(o.id)}">${esc(firstName(o)||'Eu')}</button>`).join('')}</div>`:''}${syncBox()}${tipBox()}${chalBox()}${today}${ws?`<div class="sec row" style="align-items:center"><h2 class="grow">Seus treinos</h2><button class="btn sm ${org?'pri':''}" data-act="org">${org?'Pronto':'Organizar'}</button></div>`:''}${ws||'<div class="empty">Nenhum treino ainda. Toque em + para criar.</div>'}
  <button class="btn" style="width:100%;margin-top:6px" data-act="coach">Falar com o Personal IA${S.cur!=='me'?' sobre '+esc(firstName(P())):''}</button>
  ${S.cur!=='me'?`<button class="btn pri" style="width:100%;margin-top:8px" data-act="send">Enviar para o celular de ${esc(firstName(P()))}</button>`:''}
  <p class="note" style="margin-top:18px">${db&&me?'Treinos salvos na sua conta: aparecem em qualquer aparelho.':'Treinos salvos neste iPhone.'} Vídeos ficam só neste aparelho.</p>${tabs('home')}`;
@@ -675,7 +678,7 @@ function applyFeed(quiet){
  if(!FEED||!S.sync)return;
  const me=(FEED.pessoas||{})[S.sync];if(!me)return;
  const got=[];
- (me.treinos||[]).slice(0,20).forEach(x=>{const w=normW(x);const loc=S.w.find(o=>o.id===w.id);if(loc&&(+loc.rev||0)>=w.rev)return;putW(w);got.push(w.name)});
+ (me.treinos||[]).slice(0,20).forEach(x=>{const w=normW(x);const loc=S.w.find(o=>o.id===w.id);if(loc&&(+loc.rev||0)>=w.rev)return;if(loc&&loc.ord!=null)w.ord=loc.ord;putW(w);got.push(w.name)});
  let rm=0;(me.remover||[]).forEach(id=>{if(S.w.some(w=>w.id===id&&w.fromClaude)){delW(id);rm++}});
  if(got.length&&S.w.some(w=>w.sample))S.w=S.w.filter(w=>!w.sample);
  if(got.length||rm){saveLocal();if(view.name==='home')render();if(!quiet)toast(got.length===1?'Treino novo do Claude: '+got[0]:got.length?got.length+' treinos novos do Claude':'Treinos atualizados pelo Claude')}
@@ -752,7 +755,7 @@ function chalBox(){
 }
 
 /* áudio: bip no fim do descanso */
-let actx=null;
+let actx=null;try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
 const unlock=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}};
 function beep(){if(!actx)return;[0,.22,.44].forEach((t,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=i===2?1320:880;g.gain.setValueAtTime(.0001,actx.currentTime+t);g.gain.exponentialRampToValueAtTime(.4,actx.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+t+.18);o.connect(g).connect(actx.destination);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+.2)});try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
 let lock=null;const wake=async on=>{try{if(on&&navigator.wakeLock)lock=await navigator.wakeLock.request('screen');else if(lock){lock.release();lock=null}}catch(e){}};
@@ -851,7 +854,7 @@ async function generate(){
 }
 
 document.addEventListener('click',async ev=>{
- const b=ev.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,id=b.dataset.id,i=+b.dataset.i;unlock();
+ const b=ev.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,id=b.dataset.id,i=+b.dataset.i;if(act==='start'||view.name==='run')unlock();
  if(act==='closehelp'){if(ev.target===b||b.tagName==='BUTTON'){ANI.stop();$('#sheet').innerHTML=''}return}
  if(view.name==='edit')readEditor();
  if(act!=='del'&&act!=='pdel')armDel=null;
@@ -870,6 +873,8 @@ document.addEventListener('click',async ev=>{
   case 'calprev':{const y=scrollY;calOff--;render();scrollTo(0,y)}break;
   case 'calnext':{const y=scrollY;if(calOff<0)calOff++;render();scrollTo(0,y)}break;
   case 'pwadd':{const y=scrollY;pwAdd();scrollTo(0,y)}break;
+  case 'org':org=!org;{const y=scrollY;render();scrollTo(0,y)}break;
+  case 'wup':case 'wdown':moveW(id,act==='wup'?-1:1);{const y=scrollY;render();scrollTo(0,y)}break;
   case 'who':S.cur=b.dataset.id;saveLocal();loadChat();render();break;
   case 'send':view={name:'send'};render();break;
   case 'copylink':{const l=sendLink();try{await navigator.clipboard.writeText(l);toast('Link copiado. Mande pelo WhatsApp')}catch(e){const t=$('#linkbox');if(t){t.classList.remove('hidden');t.select()}toast('Copie o link abaixo')}break}
