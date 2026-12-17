@@ -495,12 +495,17 @@ function hist(){
  <div class="stats" style="margin-top:10px"><div class="stat"><b>${month.length}</b><small>treinos no mês</small></div><div class="stat"><b>${Math.round(month.reduce((a,h)=>a+h.dur,0)/60)}</b><small>minutos no mês</small></div><div class="stat"><b>${S.h.length}</b><small>no total</small></div></div>
  ${calBox()}${dayBox()}${weightBox()}${tabs('hist')}`;
 }
+let pre=null;
 function detail(){
- const w=W(view.id);if(!w){view={name:'home'};return home()}
- const ex=w.ex.map((e,i)=>`<div class="li"><span class="n">${i+1}</span><span>${esc(e.name)}</span><span class="r">${esc(e.sets)}×${esc(e.reps)}</span><span class="sub">${e.load?esc(e.load)+' kg · ':''}descanso ${esc(e.rest)}s${e.note?' · '+esc(e.note):''}${e.demo?' · com vídeo':''}</span><button class="btn sm how" data-act="help" data-name="${esc(e.name)}" data-sets="${esc(e.sets)}" data-reps="${esc(e.reps)}" data-yt="${esc(e.yt||'')}">▶ Vídeo e dicas</button></div>`).join('');
+ const base=W(view.id);if(!base){view={name:'home'};return home()}
+ if(!pre||pre.id!==base.id||(!pre.changed&&pre._u!==base.updated)){pre=JSON.parse(JSON.stringify(base));pre._u=base.updated;pre.changed=false}
+ const w=pre;
+ const ex=w.ex.map((e,i)=>`<div class="li"><span class="n">${i+1}</span><span>${esc(e.name)}</span><span class="r">${esc(e.sets)}×${esc(e.reps)}</span><span class="sub">${e.load?esc(e.load)+' kg · ':''}descanso ${esc(e.rest)}s${e.note?' · '+esc(e.note):''}${e.demo?' · com vídeo':''}</span><button class="btn sm how" data-act="help" data-name="${esc(e.name)}" data-sets="${esc(e.sets)}" data-reps="${esc(e.reps)}" data-yt="${esc(e.yt||'')}">▶ Vídeo e dicas</button><div class="row" style="grid-column:2/-1;gap:6px;margin-top:6px;flex-wrap:nowrap"><button class="btn sm" data-act="xset" data-i="${i}" data-d="-1" aria-label="Menos uma série" ${e.sets<=1?'disabled':''} style="width:44px;padding:0">−</button><button class="btn sm" data-act="xset" data-i="${i}" data-d="1" aria-label="Mais uma série" style="width:44px;padding:0">+</button><span class="note" style="align-self:center;margin-right:4px">séries</span><button class="btn sm" data-act="pswap" data-i="${i}">⇄ Trocar</button><button class="btn sm" style="color:#ff6b5e" data-act="prm" data-i="${i}" aria-label="Remover ${esc(e.name)}" ${w.ex.length<=1?'disabled':''} style="width:44px;padding:0;font-size:22px">×</button></div></div>`).join('');
  return `<div class="ptop"><button class="icon" data-act="home" aria-label="Voltar">‹</button><span class="grow"></span><button class="btn sm" data-act="dup" data-id="${esc(w.id)}">Duplicar</button><button class="btn sm" data-act="edit" data-id="${esc(w.id)}">Editar</button></div>
  <div class="hero"><div><h1 style="font-size:36px">${esc(w.name)}</h1><p class="note" style="margin:6px 0 0;font-size:15px">${w.ex.length} exercícios · ${w.ex.reduce((a,e)=>a+(+e.sets||0),0)} séries · ~${est(w)} min</p><div class="chips">${groupsOfW(w).map(g=>`<span class="chip on">${esc(GR[g])}</span>`).join('')}</div></div><div class="fig">${bodySVG(sexNow(),groupsOfW(w),'Músculos trabalhados')}</div></div>
+ ${w.changed?`<div class="card" style="margin-bottom:10px"><b>Treino de hoje modificado</b><p class="note" style="margin:4px 0 8px">As mudanças valem só para este treino. Para manter nas próximas vezes, salve.</p><div class="row" style="gap:8px"><button class="btn sm pri grow" data-act="prsave">Salvar no treino</button><button class="btn sm grow" data-act="pundo">Desfazer</button></div></div>`:''}
  <div class="list">${ex}</div>
+ <button class="btn" style="width:100%;margin-top:10px" data-act="xadd">+ Exercício</button><div style="height:20px"></div>
  <div class="bar"><div class="in"><button class="btn big pri" data-act="start" data-id="${esc(w.id)}">Bora começar</button></div></div>`;
 }
 function editor(){
@@ -791,9 +796,10 @@ function similar(name){
  const g=groupsOfEx({name})[0];return g?EXDB.filter(x=>x[1]===g):EXDB;
 }
 let PK=null;
+const pkArr=()=>PK.ctx==='run'?run.w.ex:PK.ctx==='pre'?pre.ex:edit.ex;
 function pickOpen(mode,ctx,i){PK={mode,ctx,i,q:'',g:null};renderPick()}
 function pickList(){
- const base=PK.mode==='swap'?similar(PK.ctx==='run'?run.w.ex[PK.i].name:edit.ex[PK.i].name):EXDB;
+ const base=PK.mode==='swap'?similar(pkArr()[PK.i].name):EXDB;
  const q=norm(PK.q).trim();
  let L=q?EXDB.filter(x=>norm(x[0]).includes(q)||norm(GR[x[1]]).includes(q)):PK.g?EXDB.filter(x=>x[1]===PK.g):base;
  const items=L.slice(0,40).map(x=>`<button class="opt" data-act="pkpick" data-n="${esc(x[0])}"><i style="background:var(--s2);color:var(--acc);font-size:12px">${esc(GR[x[1]].slice(0,3))}</i><span><b>${esc(x[0])}</b><small>${esc(GR[x[1]])}</small></span></button>`).join('');
@@ -801,7 +807,7 @@ function pickList(){
  return (items||'<p class="note">Nada encontrado.</p>')+custom;
 }
 function renderPick(){
- const cur=PK.mode==='swap'?(PK.ctx==='run'?run.w.ex[PK.i].name:edit.ex[PK.i].name):'';
+ const cur=PK.mode==='swap'?pkArr()[PK.i].name:'';
  $('#sheet').innerHTML=`<div class="sheet" data-act="closehelp"><div class="pane" role="dialog" aria-label="Escolher exercício" style="max-height:86vh;overflow:auto"><div class="grab"></div>
  <h3 style="margin:4px 0 2px">${PK.mode==='swap'?'Trocar exercício':'Adicionar exercício'}</h3>${cur?`<p class="note" style="margin:0 0 8px">No lugar de <b>${esc(cur)}</b>. Os primeiros são os mais parecidos.</p>`:''}
  <input id="pkq" placeholder="Buscar ou digitar um nome" value="${esc(PK.q)}" autocomplete="off" style="width:100%">
@@ -812,9 +818,11 @@ function renderPick(){
 function pickApply(name){
  const P0=PK;$('#sheet').innerHTML='';PK=null;if(!P0)return;
  const fresh={id:uid(),name,sets:3,reps:'10-12',load:'',rest:60,note:''};
- if(P0.ctx==='edit'){
-  if(P0.mode==='swap'){const e=edit.ex[P0.i];e.name=name;e.yt='';e.note=''}else edit.ex.push(fresh);
-  render();
+ if(P0.ctx==='edit'||P0.ctx==='pre'){
+  const A=P0.ctx==='edit'?edit.ex:pre.ex;
+  if(P0.mode==='swap'){const e=A[P0.i];e.name=name;e.yt='';e.note='';e.demo=false}else A.push(fresh);
+  if(P0.ctx==='pre')pre.changed=true;
+  const y=scrollY;render();if(P0.ctx==='pre'&&P0.mode==='swap')scrollTo(0,y);
  }else{
   run.changed=true;
   if(P0.mode==='swap'){const e=run.w.ex[P0.i];if(run.log)delete run.log[e.id];e.id=uid();e.name=name;e.yt='';e.note='';e.demo=false;run.s=1;run.phase='work'}
@@ -980,11 +988,11 @@ document.addEventListener('click',async ev=>{
   case 'stopask':coachCtl?.abort();break;
   case 'clearchat':CH.turns=[];saveChat();render();break;
   case 'grp':{const g=b.dataset.g;const cur=groupsOfW(edit);edit.groups=cur.includes(g)?cur.filter(x=>x!==g):[...cur,g];render();break}
-  case 'open':view={name:'detail',id};render();break;
+  case 'open':pre=null;view={name:'detail',id};render();break;
   case 'new':edit={id:uid(),owner:S.cur==='me'?undefined:S.cur,name:'',ex:[{id:uid(),name:'',sets:3,reps:'12',load:'',rest:60,note:''}]};view={name:'edit'};render();break;
   case 'edit':edit=JSON.parse(JSON.stringify(W(id)));view={name:'edit'};render();break;
   case 'dup':{const w=JSON.parse(JSON.stringify(W(id)));w.id=uid();delete w.sample;w.name+=' (cópia)';w.ex.forEach(e=>{e.id=uid();delete e.demo});putW(w);view={name:'detail',id:w.id};render();toast('Treino duplicado');break}
-  case 'start':startRun(W(id));break;
+  case 'start':{const src=pre&&pre.id===id?pre:W(id),ch=!!(pre&&pre.id===id&&pre.changed);startRun(src);run.changed=ch;pre=null}break;
   case 'add':pickOpen('add','edit');break;
   case 'addblank':edit.ex.push({id:uid(),name:'',sets:3,reps:'12',load:'',rest:60,note:''});render();setTimeout(()=>{const l=document.querySelectorAll('[data-f=name]');l[l.length-1]?.focus();l[l.length-1]?.scrollIntoView({block:'center'})},50);break;
   case 'rm':{const e=edit.ex.splice(i,1)[0];if(e?.demo)vDel(e.id);render();break}
@@ -998,6 +1006,12 @@ document.addEventListener('click',async ev=>{
   case 'setdone':nextSet();break;
   case 'kgstep':{const k=+b.dataset.k,L=logOf(cur()),n=Math.max(0,(parseFloat(String(L[k].kg).replace(',','.'))||0)+(+b.dataset.d));const v=String(n).replace('.',',');setKg(k,v);const inp=document.querySelector('.skg[data-k="'+k+'"]');if(inp)inp.value=v;ringUpd()}break;
   case 'hday':{const d=+b.dataset.d;selDay=selDay===d?null:d;const y=scrollY;render();scrollTo(0,y)}break;
+  case 'xset':{const e=pre.ex[i],n=Math.max(1,Math.min(10,(+e.sets||1)+(+b.dataset.d)));if(n!==+e.sets){e.sets=n;pre.changed=true}const y=scrollY;render();scrollTo(0,y)}break;
+  case 'pswap':pickOpen('swap','pre',i);break;
+  case 'xadd':pickOpen('add','pre');break;
+  case 'prm':if(pre.ex.length>1){pre.ex.splice(i,1);pre.changed=true;const y=scrollY;render();scrollTo(0,y)}break;
+  case 'prsave':{const w=W(pre.id);if(w){w.ex=pre.ex.map(e=>({...e}));putW(w)}pre=null;render();toast('Treino atualizado')}break;
+  case 'pundo':pre=null;render();break;
   case 'keepchg':{const w=W(run.w.id);if(w){w.ex=run.w.ex.map(e=>({...e}));putW(w)}run.changed=false;render();toast('Treino atualizado')}break;
   case 'rswap':pickOpen('swap','run',run.i);break;
   case 'radd':pickOpen('add','run');break;
